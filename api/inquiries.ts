@@ -1,7 +1,23 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import process from 'node:process'
-import { composeInquiryBrief } from '../src/core/inquiry'
-import { buildLeadPayload, type LeadPayload } from '../src/core/leadCapture'
+
+type Lang = 'en' | 'id'
+
+export interface LeadPayload {
+  name: string
+  company: string
+  contactInfo: string
+  serviceCategory: string
+  objective: string
+  timeline: string
+  referenceWork?: string
+  notes: string
+  channel: 'whatsapp' | 'email'
+  lang: Lang
+  website: string
+  pageUrl?: string
+  submittedAt: string
+}
 
 export interface InquiryEnv {
   INQUIRY_WEBHOOK_URL?: string
@@ -26,6 +42,220 @@ type NodeResponseLike = ServerResponse & {
 }
 
 const MAX_BODY_BYTES = 32_768
+const MAX_NAME_LENGTH = 120
+const MAX_COMPANY_LENGTH = 140
+const MAX_CONTACT_LENGTH = 160
+const MAX_SERVICE_LENGTH = 120
+const MAX_OBJECTIVE_LENGTH = 240
+const MAX_TIMELINE_LENGTH = 120
+const MAX_REFERENCE_LENGTH = 180
+const MAX_NOTES_LENGTH = 2000
+const MAX_PAGE_URL_LENGTH = 500
+
+const SERVICE_LABELS: Record<string, { en: string; id: string }> = {
+  'digital-systems': {
+    en: 'Digital Experiences & Business Systems',
+    id: 'Pengalaman Digital & Sistem Bisnis',
+  },
+  'advertising-assets': {
+    en: 'Advertising & Campaign Assets',
+    id: 'Materi Iklan & Visual Kampanye',
+  },
+  'motion-animation': {
+    en: 'Motion Animation',
+    id: 'Animasi Motion',
+  },
+  'cinematic-video': {
+    en: 'Cinematic Video & Visual Production',
+    id: 'Produksi Video Sinematik & Visual',
+  },
+  'combined-engagement': {
+    en: 'Combined Brand, Creative & Digital Engagement',
+    id: 'Paket Terpadu Brand, Kreatif & Sistem Digital',
+  },
+}
+
+const VALIDATION_MESSAGES: Record<
+  Lang,
+  { missingName: string; missingContact: string; invalidContact: string }
+> = {
+  en: {
+    missingName: 'Please enter your name so I know how to address you.',
+    missingContact:
+      'Please provide your email or WhatsApp number so I can reply.',
+    invalidContact:
+      'Please enter a valid email address (e.g. name@company.com) or phone/WhatsApp number.',
+  },
+  id: {
+    missingName: 'Mohon isi namamu agar saya tahu harus menyapa siapa.',
+    missingContact:
+      'Mohon cantumkan email atau nomor WhatsApp agar saya dapat membalas pesanmu.',
+    invalidContact:
+      'Mohon masukkan alamat email yang valid (mis. nama@perusahaan.com) atau nomor telepon/WhatsApp.',
+  },
+}
+
+const BRIEF_LABELS: Record<
+  Lang,
+  {
+    greeting: string
+    intro: string
+    name: string
+    company: string
+    contact: string
+    service: string
+    objective: string
+    referenceWork: string
+    timeline: string
+    notes: string
+    notSpecified: string
+  }
+> = {
+  en: {
+    greeting: 'Hello Yoga (Legacya Sphere),',
+    intro: 'I would like to discuss a project with you:',
+    name: 'Name',
+    company: 'Business / Brand',
+    contact: 'Contact (Email / WhatsApp)',
+    service: 'Service of Interest',
+    objective: 'Primary Objective',
+    referenceWork: 'Reference Work',
+    timeline: 'Desired Timeline',
+    notes: 'Project Context & Goals',
+    notSpecified: 'Not specified',
+  },
+  id: {
+    greeting: 'Halo Yoga (Legacya Sphere),',
+    intro: 'Saya ingin mendiskusikan rencana proyek dengan rincian berikut:',
+    name: 'Nama',
+    company: 'Bisnis / Brand',
+    contact: 'Kontak (Email / WhatsApp)',
+    service: 'Layanan yang Diminati',
+    objective: 'Tujuan Utama',
+    referenceWork: 'Karya Referensi',
+    timeline: 'Target Waktu',
+    notes: 'Konteks & Tujuan Proyek',
+    notSpecified: 'Belum dicantumkan',
+  },
+}
+
+function sanitizeSingleLine(value: unknown, maxLength: number): string {
+  if (typeof value !== 'string') return ''
+  const bounded = value.slice(0, maxLength * 4)
+  return bounded
+    .replace(/[\u0000-\u001F\u007F]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength)
+}
+
+function sanitizeMultiLine(value: unknown, maxLength: number): string {
+  if (typeof value !== 'string') return ''
+  const bounded = value.slice(0, maxLength * 4)
+  return bounded
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, '')
+    .trim()
+    .slice(0, maxLength)
+}
+
+function normalizeServiceField(raw: unknown, lang: Lang): string {
+  const cleaned = sanitizeSingleLine(raw, MAX_SERVICE_LENGTH)
+  if (!cleaned) return ''
+  const lower = cleaned.toLowerCase()
+  const mapped = SERVICE_LABELS[lower]
+  if (mapped) {
+    return mapped[lang].slice(0, MAX_SERVICE_LENGTH)
+  }
+  return cleaned
+}
+
+function validateContact(
+  name: string,
+  contactInfo: string,
+  lang: Lang,
+): { valid: boolean; error: string | null } {
+  const v = VALIDATION_MESSAGES[lang]
+  if (!name.trim()) {
+    return { valid: false, error: v.missingName }
+  }
+  const contact = contactInfo.trim()
+  if (!contact) {
+    return { valid: false, error: v.missingContact }
+  }
+  const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)
+  const isPhone = /^[+\d][\d\s\-()]{6,}$/.test(contact)
+  if (!isEmail && !isPhone) {
+    return { valid: false, error: v.invalidContact }
+  }
+  return { valid: true, error: null }
+}
+
+function formatBrief(payload: LeadPayload): string {
+  const b = BRIEF_LABELS[payload.lang]
+  const lines = [
+    b.greeting,
+    '',
+    b.intro,
+    `• ${b.name}: ${payload.name.trim() || b.notSpecified}`,
+    `• ${b.company}: ${payload.company.trim() || b.notSpecified}`,
+    `• ${b.contact}: ${payload.contactInfo.trim() || b.notSpecified}`,
+    `• ${b.service}: ${payload.serviceCategory}`,
+    `• ${b.objective}: ${payload.objective}`,
+    payload.referenceWork ? `• ${b.referenceWork}: ${payload.referenceWork}` : null,
+    `• ${b.timeline}: ${payload.timeline}`,
+    payload.notes.trim() ? `• ${b.notes}: ${payload.notes.trim()}` : null,
+  ].filter(Boolean)
+  return lines.join('\n')
+}
+
+function parseInquiryPayload(
+  record: Record<string, unknown>,
+  lang: Lang,
+): { valid: boolean; error: string | null; payload: LeadPayload | null } {
+  const name = sanitizeSingleLine(record.name, MAX_NAME_LENGTH)
+  const company = sanitizeSingleLine(record.company, MAX_COMPANY_LENGTH)
+  const contactInfo = sanitizeSingleLine(record.contactInfo, MAX_CONTACT_LENGTH)
+  const serviceCategory = normalizeServiceField(record.serviceCategory, lang)
+  const objective = sanitizeSingleLine(record.objective, MAX_OBJECTIVE_LENGTH)
+  const timeline = sanitizeSingleLine(record.timeline, MAX_TIMELINE_LENGTH)
+  const referenceWork = sanitizeSingleLine(record.referenceWork, MAX_REFERENCE_LENGTH)
+  const notes = sanitizeMultiLine(record.notes, MAX_NOTES_LENGTH)
+  const pageUrl = sanitizeSingleLine(record.pageUrl, MAX_PAGE_URL_LENGTH)
+
+  const contactCheck = validateContact(name, contactInfo, lang)
+  if (!contactCheck.valid) {
+    return { valid: false, error: contactCheck.error, payload: null }
+  }
+
+  if (!serviceCategory || !objective || !timeline) {
+    return {
+      valid: false,
+      error: 'Missing required project scope fields.',
+      payload: null,
+    }
+  }
+
+  return {
+    valid: true,
+    error: null,
+    payload: {
+      name,
+      company,
+      contactInfo,
+      serviceCategory,
+      objective,
+      timeline,
+      ...(referenceWork ? { referenceWork } : {}),
+      notes,
+      channel: record.channel === 'email' ? 'email' : 'whatsapp',
+      lang,
+      website: '',
+      ...(pageUrl ? { pageUrl } : {}),
+      submittedAt: new Date().toISOString(),
+    },
+  }
+}
 
 function buildCorsHeaders(env: InquiryEnv): Record<string, string> {
   const allowedOrigin = env.INQUIRY_ALLOWED_ORIGIN?.trim() || '*'
@@ -172,30 +402,8 @@ export async function handleInquiryRequest(
     return jsonResponse({ ok: false, error: 'Submission rejected.' }, 400, cors)
   }
 
-  const lang = record.lang === 'id' ? 'id' : 'en'
-  const built = buildLeadPayload(
-    {
-      name: typeof record.name === 'string' ? record.name : '',
-      company: typeof record.company === 'string' ? record.company : '',
-      contactInfo: typeof record.contactInfo === 'string' ? record.contactInfo : '',
-      serviceCategory:
-        typeof record.serviceCategory === 'string' ? record.serviceCategory : '',
-      objective: typeof record.objective === 'string' ? record.objective : '',
-      timeline: typeof record.timeline === 'string' ? record.timeline : '',
-      referenceWork:
-        typeof record.referenceWork === 'string' ? record.referenceWork : undefined,
-      notes: typeof record.notes === 'string' ? record.notes : '',
-      channel: record.channel === 'email' ? 'email' : 'whatsapp',
-      lang,
-      website: '',
-      pageUrl: typeof record.pageUrl === 'string' ? record.pageUrl : undefined,
-    },
-    lang,
-  )
-
-  if (built.honeypot) {
-    return jsonResponse({ ok: false, error: 'Submission rejected.' }, 400, cors)
-  }
+  const lang: Lang = record.lang === 'id' ? 'id' : 'en'
+  const built = parseInquiryPayload(record, lang)
 
   if (!built.valid || !built.payload) {
     return jsonResponse(
@@ -206,19 +414,7 @@ export async function handleInquiryRequest(
   }
 
   const payload = built.payload
-  const brief = composeInquiryBrief(
-    {
-      serviceCategory: payload.serviceCategory,
-      objective: payload.objective,
-      timeline: payload.timeline,
-      referenceWork: payload.referenceWork,
-      name: payload.name,
-      company: payload.company,
-      contactInfo: payload.contactInfo,
-      notes: payload.notes,
-    },
-    payload.lang,
-  )
+  const brief = formatBrief(payload)
 
   const webhookUrl = env.INQUIRY_WEBHOOK_URL?.trim() || ''
   const databaseUrl = env.INQUIRY_DATABASE_URL?.trim() || ''
