@@ -79,12 +79,13 @@ Any other path shows the home page.
 **Deep links**
 - `/work?project=<id>` opens `/work` with that digital project selected.
 - `/work?creative=<id>` opens `/work` with that creative item's details popup.
+- `/work?motion=<id>` opens `/work` with that motion study's details popup once `SHOW_MOTION_WORK` is enabled.
 - Home anchors keep working (`/#about`, `/#services`, `/#contact`). From `/work`, the nav links and the "Request Similar Work" buttons navigate back to the home page, scroll to the right section, and preselect the service in the contact form.
 
 **Links** use the `<Link>` component (`src/components/Link.tsx`). It navigates without a page reload, but Ctrl, Cmd, Shift and middle-click still open a new tab.
 
 **Hosting**
-- Vercel rewrites every path to `index.html` (`vercel.json`), so `/work` works on a direct visit or reload.
+- Vercel routes `/api/*` to serverless functions (including `api/inquiries.ts` for optional non-blocking lead intake) and rewrites all non-API paths (`/((?!api/).*)`) to `index.html` (`vercel.json`), so `/work` works on a direct visit or reload.
 - GitHub Pages serves the app under `/Legacya-Portofolio/`. The router reads `import.meta.env.BASE_URL`, and the build copies `index.html` to `404.html` so a deep link still loads the app. Pages answers such a link with HTTP 404 status but shows the right page.
 
 ---
@@ -155,12 +156,15 @@ Legacya-Portofolio/
 │   ├── img-15.webp               # Full brand mark
 │   ├── img-16..23.webp           # Reference build screenshots
 │   └── brightpath-*.webp         # BrightPath Clinic screenshots (new names so the year-long cache refreshes)
+├── api/
+│   └── inquiries.ts              # Optional Vercel serverless lead intake endpoint (202 when unconfigured)
 ├── src/
 │   ├── core/
 │   │   ├── router.ts             # History API router, base-path helpers, useRoute()
 │   │   ├── identity.ts           # Studio identity, contact channels, feature flags, navigation triggers
 │   │   ├── site.ts               # SITE_URL and OG_IMAGE_URL used in index.html
 │   │   ├── inquiry.ts            # Inquiry validation and WhatsApp/email brief composer
+│   │   ├── leadCapture.ts        # Payload clamping/honeypot, localStorage draft backup, fire-and-forget POST
 │   │   └── inquiry.test.ts       # Unit tests, router helper tests, i18n key parity and customer-facing copy audit
 │   ├── i18n/
 │   │   ├── en.ts                 # English visitor-facing dictionary (source of truth for the Dictionary type)

@@ -16,7 +16,20 @@ import {
 } from './router.ts'
 import { en } from '../i18n/en.ts'
 import { id } from '../i18n/id.ts'
+import { SHOW_MOTION_WORK, SHOW_PRICING } from './identity.ts'
 import { getPostReadyWorkItems, POST_READY_ENTRIES } from '../data/postReadyWork.ts'
+import { getMotionWorkItems, resolveMotionQuery } from '../data/motionWork.ts'
+import {
+  INQUIRY_DRAFT_STORAGE_KEY,
+  MAX_NAME_LENGTH,
+  MAX_NOTES_LENGTH,
+  buildLeadPayload,
+  clearInquiryDraft,
+  loadInquiryDraft,
+  saveInquiryDraft,
+  submitLeadCapture,
+} from './leadCapture.ts'
+import handler, { handleInquiryRequest } from '../../api/inquiries.ts'
 
 test('SERVICE_OPTIONS includes all four core studio capabilities in exact order plus combined engagement', () => {
   const labels = SERVICE_OPTIONS.map((s) => s.label)
@@ -208,7 +221,9 @@ test('All customer-facing sections and portfolio data contain zero developer jar
     'src/i18n/id.ts',
     'src/core/identity.ts',
     'src/core/inquiry.ts',
+    'src/core/leadCapture.ts',
     'src/core/router.ts',
+    'api/inquiries.ts',
     'src/data/projects.ts',
     'src/data/creativeWork.ts',
     'src/data/postReadyWork.ts',
@@ -262,4 +277,372 @@ test('post-ready concept entries stay one-entry bilingual and resolve to WebP as
     assert.ok(idItems[i].alt.trim().length > 0)
     assert.ok(enItems[i].image.endsWith('.webp'))
   }
+})
+
+test('buildLeadPayload validates required fields, clamps lengths, strips control chars, and flags honeypot', () => {
+  // Missing name or invalid contact fails
+  const missingName = buildLeadPayload({
+    name: '   ',
+    contactInfo: 'budi@company.co.id',
+    serviceCategory: 'Digital Experiences & Business Systems',
+    objective: 'Launch or modernize a company website & digital customer experience',
+    timeline: 'Within 30 Days',
+  })
+  assert.equal(missingName.valid, false)
+  assert.equal(missingName.honeypot, false)
+  assert.equal(missingName.payload, null)
+
+  const badContact = buildLeadPayload({
+    name: 'Budi Santoso',
+    contactInfo: 'not-an-email',
+    serviceCategory: 'Digital Experiences & Business Systems',
+    objective: 'Launch or modernize a company website & digital customer experience',
+    timeline: 'Within 30 Days',
+  })
+  assert.equal(badContact.valid, false)
+  assert.equal(badContact.honeypot, false)
+
+  const missingScope = buildLeadPayload({
+    name: 'Budi Santoso',
+    contactInfo: 'budi@company.co.id',
+    serviceCategory: '',
+    objective: '',
+    timeline: '',
+  })
+  assert.equal(missingScope.valid, false)
+
+  // Honeypot field triggers silent rejection
+  const botAttempt = buildLeadPayload({
+    name: 'Spam Bot',
+    contactInfo: 'bot@spam.example',
+    serviceCategory: 'Motion Animation',
+    objective: 'Create motion graphics or animated sequences for a product launch',
+    timeline: 'Within 30 Days',
+    website: 'https://spam-link.example',
+  })
+  assert.equal(botAttempt.valid, false)
+  assert.equal(botAttempt.honeypot, true)
+  assert.equal(botAttempt.payload, null)
+
+  // Long inputs get clamped and control chars stripped
+  const longName = `Budi\u0000${'a'.repeat(MAX_NAME_LENGTH + 50)}`
+  const longNotes = `Line 1\nLine 2\u0007${'x'.repeat(MAX_NOTES_LENGTH + 200)}`
+  const valid = buildLeadPayload({
+    name: longName,
+    company: '  Nusantara   Retail  ',
+    contactInfo: '  +62 812-3456-7890  ',
+    serviceCategory: 'motion-animation',
+    objective: 'Create motion graphics or animated sequences for a product launch',
+    timeline: 'Within 30 Days',
+    referenceWork: '  Hanasui Lip Cream  ',
+    notes: longNotes,
+    channel: 'whatsapp',
+    lang: 'en',
+    website: '   ',
+  })
+
+  assert.equal(valid.valid, true)
+  assert.equal(valid.honeypot, false)
+  assert.ok(valid.payload)
+  assert.equal(valid.payload.name.length, MAX_NAME_LENGTH)
+  assert.equal(valid.payload.name.includes('\u0000'), false)
+  assert.equal(valid.payload.company, 'Nusantara Retail')
+  assert.equal(valid.payload.serviceCategory, 'Motion Animation')
+  assert.equal(valid.payload.referenceWork, 'Hanasui Lip Cream')
+  assert.equal(valid.payload.notes.length, MAX_NOTES_LENGTH)
+  assert.equal(valid.payload.notes.includes('\u0007'), false)
+  assert.ok(valid.payload.notes.startsWith('Line 1\nLine 2'))
+  assert.equal(valid.payload.website, '')
+})
+
+test('inquiry draft storage helpers persist, restore, and clear legacya-inquiry-draft safely', () => {
+  const store = new Map<string, string>()
+  const mockStorage = {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, val: string) => {
+      store.set(key, val)
+    },
+    removeItem: (key: string) => {
+      store.delete(key)
+    },
+  }
+
+  assert.equal(INQUIRY_DRAFT_STORAGE_KEY, 'legacya-inquiry-draft')
+  assert.equal(loadInquiryDraft(mockStorage), null)
+
+  saveInquiryDraft(
+    {
+      serviceId: 'motion-animation',
+      objectiveIdx: 1,
+      timelineIdx: 2,
+      referenceWork: 'Demo Reference',
+      name: 'Nadia Putri',
+      company: 'Atelier',
+      contactInfo: 'nadia@atelier.co.id',
+      notes: 'Need product launch loop',
+    },
+    mockStorage,
+  )
+
+  const loaded = loadInquiryDraft(mockStorage)
+  assert.ok(loaded)
+  assert.equal(loaded.serviceId, 'motion-animation')
+  assert.equal(loaded.objectiveIdx, 1)
+  assert.equal(loaded.timelineIdx, 2)
+  assert.equal(loaded.name, 'Nadia Putri')
+  assert.equal(loaded.contactInfo, 'nadia@atelier.co.id')
+
+  clearInquiryDraft(mockStorage)
+  assert.equal(loadInquiryDraft(mockStorage), null)
+})
+
+test('submitLeadCapture fires non-blocking POST and never throws when offline or on static hosts', async () => {
+  const built = buildLeadPayload({
+    name: 'Nadia Putri',
+    contactInfo: 'nadia@atelier.co.id',
+    serviceCategory: 'Advertising & Campaign Assets',
+    objective: 'Develop visual concepts and campaign imagery for an upcoming product launch',
+    timeline: 'Within 30 Days',
+  })
+  assert.ok(built.payload)
+
+  // Static GitHub Pages host with no custom endpoint skips cleanly without throwing
+  let called = 0
+  const skipped = await submitLeadCapture(built.payload, {
+    hostname: 'legacyasphere-id.github.io',
+    endpoint: '',
+    fetchImpl: async () => {
+      called++
+      return new Response(null, { status: 202 })
+    },
+  })
+  assert.equal(skipped.ok, false)
+  assert.equal(called, 0)
+
+  // Network offline error resolves cleanly without throwing
+  const offline = await submitLeadCapture(built.payload, {
+    endpoint: '/api/inquiries',
+    fetchImpl: async () => {
+      throw new Error('Network offline')
+    },
+  })
+  assert.equal(offline.ok, false)
+  assert.equal(offline.status, null)
+
+  // Successful POST uses keepalive and JSON content type
+  let capturedUrl = ''
+  let capturedInit: RequestInit | undefined
+  const okRes = await submitLeadCapture(built.payload, {
+    hostname: 'legacyasphere-id.github.io',
+    endpoint: 'https://legacya-portofolio.vercel.app/api/inquiries',
+    fetchImpl: async (input, init) => {
+      capturedUrl = String(input)
+      capturedInit = init
+      return new Response(JSON.stringify({ ok: true }), { status: 202 })
+    },
+  })
+  assert.equal(okRes.ok, true)
+  assert.equal(okRes.status, 202)
+  assert.equal(capturedUrl, 'https://legacya-portofolio.vercel.app/api/inquiries')
+  assert.equal(capturedInit?.method, 'POST')
+  assert.equal(capturedInit?.keepalive, true)
+})
+
+test('api/inquiries handler enforces POST/CORS, rejects honeypot and invalid payloads, returns 202 when unconfigured, and dispatches webhook/REST when configured', async () => {
+  // OPTIONS preflight
+  const preflight = await handleInquiryRequest(
+    new Request('https://legacya-portofolio.vercel.app/api/inquiries', {
+      method: 'OPTIONS',
+    }),
+    { env: {} },
+  )
+  assert.equal(preflight.status, 204)
+  assert.ok(preflight.headers.get('Access-Control-Allow-Methods')?.includes('POST'))
+
+  // GET rejected with 405
+  const getRes = await handleInquiryRequest(
+    new Request('https://legacya-portofolio.vercel.app/api/inquiries', {
+      method: 'GET',
+    }),
+    { env: {} },
+  )
+  assert.equal(getRes.status, 405)
+
+  // Honeypot rejected with 400 and zero downstream fetch calls
+  let downstreamCalls = 0
+  const honeypotRes = await handleInquiryRequest(
+    new Request('https://legacya-portofolio.vercel.app/api/inquiries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Bot',
+        contactInfo: 'bot@example.com',
+        serviceCategory: 'Motion Animation',
+        objective: 'Create motion graphics',
+        timeline: 'Within 30 Days',
+        website: 'http://spam.invalid',
+      }),
+    }),
+    {
+      env: { INQUIRY_WEBHOOK_URL: 'https://hooks.example.com/inquiries' },
+      fetchImpl: async () => {
+        downstreamCalls++
+        return new Response('ok', { status: 200 })
+      },
+    },
+  )
+  assert.equal(honeypotRes.status, 400)
+  assert.equal(downstreamCalls, 0)
+
+  // Invalid payload rejected with 400
+  const invalidRes = await handleInquiryRequest(
+    new Request('https://legacya-portofolio.vercel.app/api/inquiries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Budi',
+        contactInfo: 'bad-email',
+        serviceCategory: 'Motion Animation',
+        objective: 'Create motion graphics',
+        timeline: 'Within 30 Days',
+      }),
+    }),
+    { env: {} },
+  )
+  assert.equal(invalidRes.status, 400)
+
+  // Valid payload when unconfigured returns 202 Accepted cleanly
+  const validBody = {
+    name: 'Budi Santoso',
+    company: 'Nusantara Retail',
+    contactInfo: 'budi@nusantara.co.id',
+    serviceCategory: 'Digital Experiences & Business Systems',
+    objective: 'Replace manual spreadsheets with a connected internal business system',
+    timeline: 'Within 30 Days',
+    notes: 'Looking for warehouse stock tracking.',
+    channel: 'whatsapp',
+    lang: 'en',
+    website: '',
+  }
+
+  const unconfiguredRes = await handleInquiryRequest(
+    new Request('https://legacya-portofolio.vercel.app/api/inquiries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(validBody),
+    }),
+    { env: {} },
+  )
+  assert.equal(unconfiguredRes.status, 202)
+  const unconfiguredJson = (await unconfiguredRes.json()) as { ok: boolean }
+  assert.equal(unconfiguredJson.ok, true)
+
+  // Configured webhook + REST database endpoint dispatches both with mocked fetch
+  const dispatchedUrls: string[] = []
+  const configuredRes = await handleInquiryRequest(
+    new Request('https://legacya-portofolio.vercel.app/api/inquiries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(validBody),
+    }),
+    {
+      env: {
+        INQUIRY_WEBHOOK_URL: 'https://hooks.example.com/lead',
+        INQUIRY_DATABASE_URL: 'https://db.example.com',
+        INQUIRY_DATABASE_ANON_KEY: 'test-anon-key',
+      },
+      fetchImpl: async (input) => {
+        dispatchedUrls.push(String(input))
+        return new Response(null, { status: 201 })
+      },
+    },
+  )
+  assert.equal(configuredRes.status, 201)
+  assert.deepEqual(dispatchedUrls.sort(), [
+    'https://db.example.com/rest/v1/inquiries',
+    'https://hooks.example.com/lead',
+  ])
+
+  // Default export also handles standard Web Request directly
+  const defaultRes = await handler(
+    new Request('https://legacya-portofolio.vercel.app/api/inquiries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(validBody),
+    }),
+  )
+  assert.ok(defaultRes instanceof Response)
+  assert.equal(defaultRes.status, 202)
+})
+
+test('vercel.json excludes /api/* from SPA index.html rewrite while preserving /work and SPA paths', () => {
+  const vercelRaw = fs.readFileSync(path.resolve(process.cwd(), 'vercel.json'), 'utf-8')
+  const vercelConfig = JSON.parse(vercelRaw) as {
+    rewrites: { source: string; destination: string }[]
+  }
+  assert.equal(vercelConfig.rewrites.length, 1)
+  assert.equal(vercelConfig.rewrites[0].source, '/((?!api/).*)')
+  assert.equal(vercelConfig.rewrites[0].destination, '/index.html')
+
+  const rewriteRegex = new RegExp(`^${vercelConfig.rewrites[0].source}$`)
+  assert.equal(rewriteRegex.test('/'), true)
+  assert.equal(rewriteRegex.test('/work'), true)
+  assert.equal(rewriteRegex.test('/api-overview'), true)
+  assert.equal(rewriteRegex.test('/api/inquiries'), false)
+  assert.equal(rewriteRegex.test('/api/health'), false)
+})
+
+test('motion study deep-link resolver and modal copy parity stay ready while SHOW_MOTION_WORK and SHOW_PRICING remain false', () => {
+  assert.equal(SHOW_PRICING, false)
+  assert.equal(SHOW_MOTION_WORK, false)
+  assert.deepEqual(getMotionWorkItems('en'), [])
+  assert.deepEqual(getMotionWorkItems('id'), [])
+
+  // Verify motion modal i18n keys exist in both EN and ID
+  assert.ok(en.motionWork.modalAriaSuffix.length > 0)
+  assert.ok(id.motionWork.modalAriaSuffix.length > 0)
+  assert.ok(en.motionWork.deliverablesHeading.length > 0)
+  assert.ok(id.motionWork.deliverablesHeading.length > 0)
+  assert.ok(en.motionWork.notesHeading.length > 0)
+  assert.ok(id.motionWork.notesHeading.length > 0)
+  assert.ok(en.motionWork.requestSimilar.length > 0)
+  assert.ok(id.motionWork.requestSimilar.length > 0)
+
+  // Verify ?motion=<id> deep-link resolution when items are provided
+  const sampleItems = [
+    {
+      id: 'sample-kinetic-loop',
+      title: 'Sample Kinetic Loop',
+      subtitle: 'UI Motion Walkthrough',
+      format: '16:9 Loop',
+      category: 'Motion Animation' as const,
+      engagement: 'concept' as const,
+      aspectRatio: '16:9' as const,
+      deliverables: ['Loop export'],
+      notes: 'Smooth easing test.',
+    },
+  ]
+  assert.equal(resolveMotionQuery('', sampleItems).selectedMotionId, null)
+  assert.equal(resolveMotionQuery('?motion=unknown', sampleItems).selectedMotionId, null)
+  assert.equal(
+    resolveMotionQuery('?motion=sample-kinetic-loop', sampleItems).selectedMotionId,
+    'sample-kinetic-loop',
+  )
+  assert.equal(
+    resolveMotionQuery('?motion=sample-kinetic-loop', []).selectedMotionId,
+    null,
+  )
+
+  // Verify the 3 unfinished motion modal TODOs in WorkSection.tsx and CurveShowcaseCard.tsx are resolved
+  const workSectionSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/sections/WorkSection.tsx'),
+    'utf-8',
+  )
+  const curveCardSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/CurveShowcaseCard.tsx'),
+    'utf-8',
+  )
+  const unfinishedMotionTodo = `${'TODO'}(yoga): Open motion study`
+  assert.equal(workSectionSrc.includes(unfinishedMotionTodo), false)
+  assert.equal(curveCardSrc.includes(unfinishedMotionTodo), false)
 })

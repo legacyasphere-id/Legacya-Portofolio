@@ -25,3 +25,17 @@ export function getMotionWorkItems(lang: Lang = 'en'): MotionWorkItem[] {
   }
   return lang === 'id' ? MOTION_WORK_ITEMS_ID : MOTION_WORK_ITEMS_EN
 }
+
+export function resolveMotionQuery(
+  search: string,
+  items: MotionWorkItem[],
+): { selectedMotionId: string | null } {
+  const param = new URLSearchParams(search).get('motion')
+  if (param) {
+    const matched = items.find((m) => m.id === param)
+    if (matched) {
+      return { selectedMotionId: matched.id }
+    }
+  }
+  return { selectedMotionId: null }
+}

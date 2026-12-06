@@ -212,6 +212,11 @@ export const id: typeof en = {
     preparingBadge: 'Studi animasi · file sumber sedang disiapkan',
     mountLabel: 'Sedang dikembangkan',
     requestMotionCta: 'Pesan Animasi Motion',
+    modalAriaSuffix: 'rincian studi animasi',
+    closeEsc: 'Tutup (ESC)',
+    deliverablesHeading: 'Hasil Kerja Animasi',
+    notesHeading: 'Arahan Gerak & Catatan',
+    requestSimilar: 'Pesan Karya Serupa',
   },
   process: {
     eyebrow: 'Cara Saya Bekerja',
