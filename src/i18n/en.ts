@@ -210,6 +210,11 @@ export const en = {
     preparingBadge: 'Motion studies · source files being prepared',
     mountLabel: 'In development',
     requestMotionCta: 'Request Motion Animation',
+    modalAriaSuffix: 'motion study details',
+    closeEsc: 'Close (ESC)',
+    deliverablesHeading: 'Motion Deliverables',
+    notesHeading: 'Motion Direction & Notes',
+    requestSimilar: 'Request Similar Work',
   },
   process: {
     eyebrow: 'How I Work',

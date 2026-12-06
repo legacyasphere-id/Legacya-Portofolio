@@ -648,7 +648,6 @@ export function CurveShowcaseCard({
           activeIndex={motionIdx}
           onStep={stepMotion}
           onOpenActive={(motionId) => {
-            // TODO(yoga): Open motion study details modal or view once motion items are added
             onOpenMotionItem?.(motionId)
           }}
           onActivateRow={() => setActiveRow('motion')}

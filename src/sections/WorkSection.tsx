@@ -3,7 +3,8 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { getProjects } from '../data/projects'
 import { getCreativeWorkItems } from '../data/creativeWork'
 import { getPostReadyWorkItems } from '../data/postReadyWork'
-import { getMotionWorkItems } from '../data/motionWork'
+import { getMotionWorkItems, resolveMotionQuery } from '../data/motionWork'
+import type { MotionWorkItem } from '../types/project'
 import { triggerProjectScope } from '../core/identity'
 import { navigate, useRoute } from '../core/router'
 import { useT } from '../i18n/context'
@@ -103,7 +104,6 @@ export function WorkSection() {
           }}
           motionItems={motionItems}
           onOpenMotionItem={(motionId) => {
-            // TODO(yoga): Open motion study details on /work once motion items are added
             navigate(`/work?motion=${encodeURIComponent(motionId)}#motion-work`)
           }}
           copy={{
@@ -192,6 +192,128 @@ export function WorkSection() {
   )
 }
 
+function MotionStudyModal({
+  item,
+  onClose,
+}: {
+  item: MotionWorkItem
+  onClose: () => void
+}) {
+  const { t } = useT()
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${item.title} ${t.motionWork.modalAriaSuffix}`}
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md md:p-10"
+      onClick={onClose}
+    >
+      <div
+        className="relative flex max-h-[92vh] w-full max-w-[980px] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#121620] text-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between gap-4 border-b border-white/10 px-6 py-4">
+          <div>
+            <p className="font-mono text-[11px] text-white/70">
+              {t.services.pillars['motion-animation'].title} · {item.format}
+            </p>
+            <h3 className="mt-0.5 text-[1.2rem] font-semibold text-white">
+              {item.title}
+            </h3>
+            <p className="mt-0.5 text-[13px] text-white/75">{item.subtitle}</p>
+            {item.engagement === 'concept' && (
+              <p className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-white/55">
+                {t.creativeWork.conceptBadge}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-[44px] shrink-0 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-[12px] font-medium text-white hover:bg-white/20 cursor-pointer"
+          >
+            {t.motionWork.closeEsc} &times;
+          </button>
+        </div>
+
+        <div className="flex-1 space-y-6 overflow-y-auto p-6 sm:p-8">
+          {(item.sourceUrl || item.posterImage) && (
+            <div className="overflow-hidden rounded-xl border border-white/15 bg-[#0B0D12]">
+              {item.sourceUrl ? (
+                <div className="flex max-h-[540px] w-full items-center justify-center p-4">
+                  <video
+                    src={item.sourceUrl}
+                    poster={item.posterImage}
+                    controls
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    className="max-h-[500px] w-auto rounded-lg object-contain shadow-2xl"
+                  />
+                </div>
+              ) : (
+                <div className="flex max-h-[540px] w-full items-center justify-center p-4">
+                  <img
+                    src={item.posterImage}
+                    alt={item.title}
+                    className="max-h-[500px] w-auto rounded-lg object-contain shadow-2xl"
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-blue-accent">
+                {t.motionWork.deliverablesHeading}
+              </p>
+              <ul className="mt-3 space-y-2 text-[13.5px] leading-snug text-white/85">
+                {item.deliverables.map((d) => (
+                  <li key={d} className="flex items-start gap-2.5">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-accent" />
+                    <span>{d}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-blue-accent">
+                {t.motionWork.notesHeading}
+              </p>
+              <p className="mt-3 text-[13.5px] leading-relaxed text-white/85">
+                {item.notes}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 px-6 py-4">
+          <span className="font-mono text-[11.5px] text-white/65">
+            {item.format}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              onClose()
+              triggerProjectScope({
+                serviceCategory: 'motion-animation',
+                projectReference: item.title,
+              })
+            }}
+            className="btn-primary px-5 py-2 text-[13px] whitespace-nowrap"
+          >
+            {t.motionWork.requestSimilar}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /**
  * Dedicated `/work` page:
  * Holds the page header (`Selected work`), `CurveShowcaseCard`, `#work-panel`
@@ -217,16 +339,24 @@ export function WorkPage() {
   })
   const [screenshotIdx, setScreenshotIdx] = useState(0)
   const [lightboxOpen, setLightboxOpen] = useState(false)
+  const [selectedMotionId, setSelectedMotionId] = useState<string | null>(
+    () => resolveMotionQuery(search, motionItems).selectedMotionId,
+  )
 
   const active = projects.find((p) => p.id === activeId) ?? projects[0]
   const currentScreenshot = active.screenshots[screenshotIdx] ?? active.screenshots[0]
+  const selectedMotion =
+    motionItems.find((item) => item.id === selectedMotionId) ?? null
 
   useEffect(() => {
     const projectParam = new URLSearchParams(search).get('project')
     if (projectParam && projects.some((p) => p.id === projectParam)) {
       setActiveId(projectParam)
     }
-  }, [search])
+    if (new URLSearchParams(search).has('motion')) {
+      setSelectedMotionId(resolveMotionQuery(search, motionItems).selectedMotionId)
+    }
+  }, [search, motionItems])
 
   useEffect(() => {
     setScreenshotIdx(0)
@@ -242,6 +372,26 @@ export function WorkPage() {
     window.addEventListener('legacya:select-project', onSelectProject)
     return () => window.removeEventListener('legacya:select-project', onSelectProject)
   }, [projects])
+
+  useEffect(() => {
+    const onOpenMotionItem = (e: Event) => {
+      const custom = e as CustomEvent<string>
+      if (custom.detail && motionItems.some((m) => m.id === custom.detail)) {
+        setSelectedMotionId(custom.detail)
+      }
+    }
+    window.addEventListener('legacya:open-motion-item', onOpenMotionItem)
+    return () => window.removeEventListener('legacya:open-motion-item', onOpenMotionItem)
+  }, [motionItems])
+
+  useEffect(() => {
+    if (!selectedMotionId) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedMotionId(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [selectedMotionId])
 
   useEffect(() => {
     if (!lightboxOpen) return
@@ -311,12 +461,9 @@ export function WorkPage() {
             motionItems={motionItems}
             initialMotionId={initialMotionParam}
             onOpenMotionItem={(motionId) => {
-              // TODO(yoga): Open motion study detail modal once motion items are added
-              window.dispatchEvent(
-                new CustomEvent('legacya:open-motion-item', {
-                  detail: motionId,
-                }),
-              )
+              if (motionItems.some((m) => m.id === motionId)) {
+                setSelectedMotionId(motionId)
+              }
             }}
             copy={{
               ...t.showcase,
@@ -586,6 +733,13 @@ export function WorkPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {selectedMotion && (
+        <MotionStudyModal
+          item={selectedMotion}
+          onClose={() => setSelectedMotionId(null)}
+        />
       )}
       </section>
 

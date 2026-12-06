@@ -11,22 +11,37 @@ import {
   getTimelineOptions,
   resolveObjectiveIndex,
   resolveServiceId,
-  validateInquiryInput,
 } from '../core/inquiry'
+import {
+  buildLeadPayload,
+  loadInquiryDraft,
+  saveInquiryDraft,
+  submitLeadCapture,
+} from '../core/leadCapture'
 import { useT } from '../i18n/context'
 
 export function CTASection() {
   const { lang, t } = useT()
 
-  const [serviceId, setServiceId] = useState<ServiceCategoryId>('digital-systems')
-  const [objectiveIdx, setObjectiveIdx] = useState<number>(0)
-  const [timelineIdx, setTimelineIdx] = useState<number>(1)
-  const [referenceWork, setReferenceWork] = useState<string>('')
+  const [initialDraft] = useState(() => loadInquiryDraft())
+  const [serviceId, setServiceId] = useState<ServiceCategoryId>(
+    initialDraft?.serviceId ?? 'digital-systems',
+  )
+  const [objectiveIdx, setObjectiveIdx] = useState<number>(
+    initialDraft?.objectiveIdx ?? 0,
+  )
+  const [timelineIdx, setTimelineIdx] = useState<number>(
+    initialDraft?.timelineIdx ?? 1,
+  )
+  const [referenceWork, setReferenceWork] = useState<string>(
+    initialDraft?.referenceWork ?? '',
+  )
 
-  const [name, setName] = useState('')
-  const [company, setCompany] = useState('')
-  const [contactInfo, setContactInfo] = useState('')
-  const [notes, setNotes] = useState('')
+  const [name, setName] = useState(initialDraft?.name ?? '')
+  const [company, setCompany] = useState(initialDraft?.company ?? '')
+  const [contactInfo, setContactInfo] = useState(initialDraft?.contactInfo ?? '')
+  const [notes, setNotes] = useState(initialDraft?.notes ?? '')
+  const [website, setWebsite] = useState('')
 
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -81,6 +96,28 @@ export function CTASection() {
     return () => window.removeEventListener('legacya:select-scope', onScopeSelect)
   }, [serviceId])
 
+  useEffect(() => {
+    saveInquiryDraft({
+      serviceId,
+      objectiveIdx,
+      timelineIdx,
+      referenceWork,
+      name,
+      company,
+      contactInfo,
+      notes,
+    })
+  }, [
+    serviceId,
+    objectiveIdx,
+    timelineIdx,
+    referenceWork,
+    name,
+    company,
+    contactInfo,
+    notes,
+  ])
+
   const getBriefText = () =>
     composeInquiryBrief(
       {
@@ -96,14 +133,44 @@ export function CTASection() {
       lang,
     )
 
-  const checkValid = () => {
-    const res = validateInquiryInput({ name, contactInfo }, lang)
-    setError(res.error)
-    return res.valid
+  const prepareDispatch = (channel: 'whatsapp' | 'email') => {
+    const built = buildLeadPayload(
+      {
+        name,
+        company,
+        contactInfo,
+        serviceCategory,
+        objective,
+        timeline,
+        referenceWork: referenceWork || undefined,
+        notes,
+        channel,
+        lang,
+        website,
+        pageUrl: typeof window !== 'undefined' ? window.location.href : undefined,
+      },
+      lang,
+    )
+
+    if (built.honeypot) {
+      setError(null)
+      setSubmittedChannel(channel)
+      return { proceed: false }
+    }
+
+    if (!built.valid || !built.payload) {
+      setError(built.error)
+      return { proceed: false }
+    }
+
+    setError(null)
+    void submitLeadCapture(built.payload)
+    return { proceed: true }
   }
 
   const handleWhatsAppDispatch = () => {
-    if (!checkValid()) return
+    const { proceed } = prepareDispatch('whatsapp')
+    if (!proceed) return
     const brief = getBriefText()
     const waUrl = `https://wa.me/${identity.social.whatsapp}?text=${encodeURIComponent(brief)}`
     setSubmittedChannel('whatsapp')
@@ -117,7 +184,8 @@ export function CTASection() {
   }
 
   const handleEmailDispatch = () => {
-    if (!checkValid()) return
+    const { proceed } = prepareDispatch('email')
+    if (!proceed) return
     const brief = getBriefText()
     const subject = `${t.cta.emailSubjectPrefix} ${company.trim() || name.trim()} | ${serviceCategory}`
     const mailtoUrl = `mailto:${identity.social.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(brief)}`
@@ -331,6 +399,19 @@ export function CTASection() {
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder={t.cta.notesPlaceholder}
                   className="mt-1 w-full rounded-xl border border-border bg-bg p-3 text-[13.5px] text-text placeholder:text-dim focus:border-blue-deep focus:outline-none"
+                />
+              </div>
+
+              <div aria-hidden="true" className="sr-only">
+                <label htmlFor="scoper-website">Website</label>
+                <input
+                  id="scoper-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
                 />
               </div>
 
