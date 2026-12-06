@@ -573,6 +573,11 @@ test('api/inquiries handler enforces POST/CORS, rejects honeypot and invalid pay
   )
   assert.ok(defaultRes instanceof Response)
   assert.equal(defaultRes.status, 202)
+
+  // Ensure api/inquiries.ts has zero relative runtime imports to ../src/*
+  // because Vite src files use explicit .ts/.tsx extensions that fail in Vercel Node ESM
+  const apiSource = fs.readFileSync(path.resolve(process.cwd(), 'api/inquiries.ts'), 'utf-8')
+  assert.equal(/from\s+['"]\.\.?\//.test(apiSource), false)
 })
 
 test('vercel.json excludes /api/* from SPA index.html rewrite while preserving /work and SPA paths', () => {
