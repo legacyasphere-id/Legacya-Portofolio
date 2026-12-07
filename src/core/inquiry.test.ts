@@ -664,6 +664,7 @@ test('editorial Hero unbox and AREA 17 hairline rhythm preserve original theme p
   )
   assert.equal(heroSrc.includes('italic text-blue-deep'), true)
   assert.equal(heroSrc.includes('lg:w-[280px]'), false)
+  assert.equal(heroSrc.includes('t.hero.locationLine'), false)
   assert.equal(heroSrc.includes('btn-primary'), true)
   assert.equal(heroSrc.includes('btn-secondary'), true)
 
