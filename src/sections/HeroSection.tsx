@@ -42,18 +42,6 @@ export function HeroSection() {
 
       <div className="relative z-10 mx-auto my-auto w-full max-w-[1180px] py-4 sm:py-8">
         <div className="w-full max-w-[780px] text-center sm:text-left">
-          {/* Studio status hairline */}
-          <div
-            className="mb-5 inline-flex items-center gap-2.5 border-b border-border pb-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted"
-            data-animate
-          >
-            <span
-              className="h-1.5 w-1.5 rounded-full bg-blue-deep"
-              aria-hidden="true"
-            />
-            <span>{t.hero.locationLine}</span>
-          </div>
-
           <h1
             tabIndex={-1}
             className="display mx-auto font-normal leading-[0.97] tracking-[-0.015em] text-text text-[clamp(2.6rem,6.4vw,5.45rem)] focus:outline-none [text-wrap:balance] sm:mx-0"
