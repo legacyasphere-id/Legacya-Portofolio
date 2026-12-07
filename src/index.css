@@ -107,9 +107,10 @@ body::after {
 .hero-veil {
   background: linear-gradient(
     90deg,
-    rgba(245, 240, 232, 0.92) 0%,
-    rgba(245, 240, 232, 0.72) 52%,
-    rgba(245, 240, 232, 0) 96%
+    rgba(245, 240, 232, 0.96) 0%,
+    rgba(245, 240, 232, 0.88) 48%,
+    rgba(245, 240, 232, 0.24) 80%,
+    rgba(245, 240, 232, 0) 98%
   );
 }
 
@@ -117,8 +118,8 @@ body::after {
   .hero-veil {
     background: linear-gradient(
       180deg,
-      rgba(245, 240, 232, 0.92) 0%,
-      rgba(245, 240, 232, 0.84) 100%
+      rgba(245, 240, 232, 0.95) 0%,
+      rgba(245, 240, 232, 0.88) 100%
     );
   }
 }

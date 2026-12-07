@@ -651,3 +651,26 @@ test('motion study deep-link resolver and modal copy parity stay ready while SHO
   assert.equal(workSectionSrc.includes(unfinishedMotionTodo), false)
   assert.equal(curveCardSrc.includes(unfinishedMotionTodo), false)
 })
+
+test('editorial Hero unbox and AREA 17 hairline rhythm preserve original theme palette and 5-row Work showcase', () => {
+  const cssSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf-8')
+  assert.equal(cssSrc.includes('--color-bg: #F5F0E8;'), true)
+  assert.equal(cssSrc.includes('--color-surface: #FAF7F2;'), true)
+  assert.equal(cssSrc.includes('--color-blue-deep: #2F4F7F;'), true)
+
+  const heroSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/sections/HeroSection.tsx'),
+    'utf-8',
+  )
+  assert.equal(heroSrc.includes('italic text-blue-deep'), true)
+  assert.equal(heroSrc.includes('lg:w-[280px]'), false)
+  assert.equal(heroSrc.includes('btn-primary'), true)
+  assert.equal(heroSrc.includes('btn-secondary'), true)
+
+  const solutionsSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/sections/SolutionsSection.tsx'),
+    'utf-8',
+  )
+  assert.equal(solutionsSrc.includes('gap-px overflow-hidden rounded-2xl border border-border bg-border'), true)
+  assert.equal(solutionsSrc.includes('btn-primary'), false)
+})

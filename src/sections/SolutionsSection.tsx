@@ -68,12 +68,12 @@ export function SolutionsSection() {
   return (
     <section
       id="services"
-      className="border-t border-border bg-bg/95 px-5 py-10 backdrop-blur-sm md:px-10 md:py-16"
+      className="border-t border-border bg-bg/95 px-5 py-12 backdrop-blur-sm md:px-10 md:py-18"
     >
       <div className="mx-auto max-w-[1180px]">
         {/* Section Header */}
         <div
-          className="mb-6 flex flex-col justify-between gap-3 lg:flex-row lg:items-end"
+          className="mb-8 flex flex-col justify-between gap-3 lg:flex-row lg:items-end"
           data-animate
         >
           <div className="max-w-[640px]">
@@ -84,14 +84,14 @@ export function SolutionsSection() {
           </div>
         </div>
 
-        {/* 4 Service Categories */}
-        <div className="grid gap-4 sm:grid-cols-2">
+        {/* 4 Service Categories - Architectural 1px Hairline 2x2 Matrix */}
+        <div className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2">
           {SERVICE_PILLARS.map((meta, idx) => {
             const copy = t.services.pillars[meta.id]
             return (
               <article
                 key={meta.id}
-                className="card card-hover flex flex-col justify-between p-4 sm:p-6"
+                className="group flex flex-col justify-between bg-surface p-5 transition-colors duration-200 hover:bg-surface/95 sm:p-7"
                 data-animate
                 data-delay={String((idx + 1) * 100)}
               >
@@ -105,15 +105,15 @@ export function SolutionsSection() {
                     </span>
                   </div>
 
-                  <h3 className="mt-3 text-[clamp(1.2rem,1.8vw,1.45rem)] font-semibold tracking-[-0.02em] text-text">
+                  <h3 className="mt-3.5 text-[clamp(1.2rem,1.8vw,1.45rem)] font-semibold tracking-[-0.02em] text-text">
                     {copy.title}
                   </h3>
 
-                  <p className="mt-1.5 text-[14px] leading-snug text-muted">
+                  <p className="mt-1.5 text-[14px] leading-relaxed text-muted">
                     {copy.problemAddressed}
                   </p>
 
-                  <ul className="mt-3 space-y-1 border-t border-border pt-3">
+                  <ul className="mt-3.5 space-y-1.5 border-t border-border pt-3.5">
                     {copy.deliverables.map((item) => (
                       <li
                         key={item}
@@ -134,8 +134,8 @@ export function SolutionsSection() {
                   )}
                 </div>
 
-                {/* Action Footer */}
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-3.5">
+                {/* Hairline Action Footer - subtle outline button instead of 4 repeated solid blue blocks */}
+                <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
                   <button
                     type="button"
                     onClick={() =>
@@ -143,7 +143,7 @@ export function SolutionsSection() {
                         serviceCategory: meta.id,
                       })
                     }
-                    className="btn-primary px-4 py-2 text-[13.5px] whitespace-nowrap"
+                    className="btn-secondary bg-bg/65 px-4 py-2 text-[13.5px] hover:border-blue-deep hover:bg-blue-deep hover:text-white whitespace-nowrap"
                   >
                     {t.services.primaryCta}
                   </button>
