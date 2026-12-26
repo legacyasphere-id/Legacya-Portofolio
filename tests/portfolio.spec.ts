@@ -431,7 +431,7 @@ test.describe('Work Preview & /work Routing', () => {
 // ── Work / case studies on /work ─────────────────────────────────────────────
 
 test.describe('Digital Work & Curve Showcase on /work', () => {
-  test('renders the light curve showcase card and cycles all 4 reference builds into #work-panel', async ({
+  test('renders the light curve showcase card and cycles all 5 projects into #work-panel', async ({
     page,
   }) => {
     await page.goto('/work')
@@ -441,14 +441,15 @@ test.describe('Digital Work & Curve Showcase on /work', () => {
     const prevBtn = digitalRow.locator('button.cs-btn.cs-pl')
     const panel = work.locator('#work-panel')
 
-    await expect(digitalRow.locator('.cs-title')).toHaveText('InventoryOS')
-    await expect(digitalRow.locator('.cs-cnt')).toHaveText('1 / 4')
-    await expect(panel.locator('h3', { hasText: 'InventoryOS' })).toBeVisible()
+    await expect(digitalRow.locator('.cs-title')).toHaveText('SerbaPremi Storefront')
+    await expect(digitalRow.locator('.cs-cnt')).toHaveText('1 / 5')
+    await expect(panel.locator('h3', { hasText: 'SerbaPremi Storefront' })).toBeVisible()
 
     const expectedSequence: [string, string][] = [
-      ['Allure', '2 / 4'],
-      ['BrightPath Clinic Website & Patient Portal', '3 / 4'],
-      ['Legacya Restaurant & Kitchen System', '4 / 4'],
+      ['InventoryOS', '2 / 5'],
+      ['Allure', '3 / 5'],
+      ['BrightPath Clinic Website & Patient Portal', '4 / 5'],
+      ['Legacya Restaurant & Kitchen System', '5 / 5'],
     ]
 
     for (const [name, counter] of expectedSequence) {
@@ -460,13 +461,13 @@ test.describe('Digital Work & Curve Showcase on /work', () => {
 
     // Wrap back to first and test Previous button
     await nextBtn.click()
-    await expect(digitalRow.locator('.cs-title')).toHaveText('InventoryOS')
-    await expect(digitalRow.locator('.cs-cnt')).toHaveText('1 / 4')
+    await expect(digitalRow.locator('.cs-title')).toHaveText('SerbaPremi Storefront')
+    await expect(digitalRow.locator('.cs-cnt')).toHaveText('1 / 5')
 
     await nextBtn.click()
-    await expect(digitalRow.locator('.cs-title')).toHaveText('Allure')
-    await prevBtn.click()
     await expect(digitalRow.locator('.cs-title')).toHaveText('InventoryOS')
+    await prevBtn.click()
+    await expect(digitalRow.locator('.cs-title')).toHaveText('SerbaPremi Storefront')
   })
 
   test('supports clicking side neighbor photos and keyboard ArrowLeft/ArrowRight on both rows', async ({
@@ -478,17 +479,15 @@ test.describe('Digital Work & Curve Showcase on /work', () => {
 
     // Click right neighbor photo on row 1 (top-left of side card, outside the centered round button)
     await digitalRow.locator('button.cs-c.cs-side.cs-nx').click({ position: { x: 75, y: 20 } })
-    await expect(digitalRow.locator('.cs-title')).toHaveText('Allure')
-    await expect(digitalRow.locator('.cs-cnt')).toHaveText('2 / 4')
+    await expect(digitalRow.locator('.cs-title')).toHaveText('InventoryOS')
+    await expect(digitalRow.locator('.cs-cnt')).toHaveText('2 / 5')
 
     // Keyboard ArrowRight / ArrowLeft on row 1
     await digitalRow.focus()
     await page.keyboard.press('ArrowRight')
-    await expect(digitalRow.locator('.cs-title')).toHaveText(
-      'BrightPath Clinic Website & Patient Portal',
-    )
-    await page.keyboard.press('ArrowLeft')
     await expect(digitalRow.locator('.cs-title')).toHaveText('Allure')
+    await page.keyboard.press('ArrowLeft')
+    await expect(digitalRow.locator('.cs-title')).toHaveText('InventoryOS')
 
     // Row 2 navigation: button, neighbor photo, keyboard, and center photo modal open
     await expect(creativeRow.locator('.cs-title')).toHaveText('Hanasui Cosmetics')
@@ -689,7 +688,7 @@ test.describe('Digital Work & Curve Showcase on /work', () => {
     const digitalBadge = work.getByTestId('curve-row-digital').locator('.cs-badge')
     const creativeBadge = work.getByTestId('curve-row-creative').locator('.cs-badge')
 
-    await expect(digitalBadge).toHaveText('Self-initiated reference build · Live demo')
+    await expect(digitalBadge).toHaveText('Live shipped product')
     await expect(creativeBadge).toHaveText(
       'Concept work · not commissioned by the brand',
     )
@@ -700,7 +699,7 @@ test.describe('Digital Work & Curve Showcase on /work', () => {
       .first()
       .click()
 
-    await expect(digitalBadge).toHaveText('Proyek referensi mandiri · Demo langsung')
+    await expect(digitalBadge).toHaveText('Produk aktif yang sudah tayang')
     await expect(creativeBadge).toHaveText('Karya konsep · bukan pesanan resmi brand')
   })
 
@@ -919,13 +918,13 @@ test.describe('Home 5-Line Showcase & Motion Work', () => {
     const rowDigital = page.getByTestId('curve-row-digital')
     const rowCreative = page.getByTestId('curve-row-creative')
     const rowMotion = page.getByTestId('curve-row-motion')
-    await expect(rowDigital.locator('.cs-title')).toHaveText('InventoryOS')
+    await expect(rowDigital.locator('.cs-title')).toHaveText('SerbaPremi Storefront')
     await expect(rowCreative.locator('.cs-title')).toHaveText('Hanasui Cosmetics')
 
     await rowMotion.focus()
     await page.keyboard.press('ArrowRight')
     await page.keyboard.press('ArrowLeft')
-    await expect(rowDigital.locator('.cs-title')).toHaveText('InventoryOS')
+    await expect(rowDigital.locator('.cs-title')).toHaveText('SerbaPremi Storefront')
     await expect(rowCreative.locator('.cs-title')).toHaveText('Hanasui Cosmetics')
     await expect(rowMotion.getByTestId('motion-source-mount')).toHaveText('In development')
 
