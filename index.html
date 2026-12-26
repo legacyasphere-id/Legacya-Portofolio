@@ -7,7 +7,7 @@
     <title>Legacya Sphere | AI-Native Studio for Systems &amp; Brand</title>
     <meta
       name="description"
-      content="Legacya Sphere is an AI-native studio run by Yoga Pratama Effendi. I build business websites, internal tools and AI automations, and create the campaign visuals that sell them."
+      content="Legacya Sphere is an AI-native studio in Bekasi building business websites, internal tools, automations, and campaign visuals."
     />
     <meta
       property="og:title"
@@ -15,7 +15,7 @@
     />
     <meta
       property="og:description"
-      content="Legacya Sphere is an AI-native studio run by Yoga Pratama Effendi. I build business websites, internal tools and AI automations, and create the campaign visuals that sell them."
+      content="Legacya Sphere is an AI-native studio in Bekasi building business websites, internal tools, automations, and campaign visuals."
     />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Legacya Sphere" />
@@ -42,7 +42,7 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "ProfessionalService",
+        "@type": ["ProfessionalService", "Organization"],
         "name": "Legacya Sphere",
         "description": "AI-native studio building business websites, internal tools, AI automations and campaign visuals.",
         "founder": {
@@ -55,7 +55,17 @@
           "addressCountry": "ID"
         },
         "email": "legacyasphere@gmail.com",
-        "url": "%SITE_URL%"
+        "url": "%SITE_URL%",
+        "sameAs": [
+          "https://github.com/legacyasphere-id",
+          "https://instagram.com/legacya.id"
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "sales",
+          "email": "legacyasphere@gmail.com",
+          "url": "https://wa.me/6285156862140"
+        }
       }
     </script>
     <style>
@@ -103,10 +113,20 @@
   </head>
   <body>
     <div id="ls-splash" aria-hidden="true">
-      <div id="ls-splash-ring"><img src="/logo.png" alt="Legacya Sphere" /></div>
+      <div id="ls-splash-ring"><img src="/img-15.webp" alt="Legacya Sphere" /></div>
       <p id="ls-splash-text">Legacya Sphere</p>
     </div>
-    <div id="root"></div>
+    <div id="root">
+      <main>
+        <h1>Business systems. Brand visuals. One AI-native studio.</h1>
+        <p>Websites, internal tools, AI workflow automations, and campaign visuals built in Bekasi, Indonesia by Yoga Pratama Effendi.</p>
+        <h2>Websites, Internal Tools, and AI Automations</h2>
+        <h2>Advertising Assets, Motion, and Product Films</h2>
+        <img src="%OG_IMAGE_URL%" alt="Legacya Sphere studio showcase" loading="lazy" />
+        <a href="https://wa.me/6285156862140">Start a Project on WhatsApp</a>
+        <a href="mailto:legacyasphere@gmail.com">legacyasphere@gmail.com</a>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
     <script>
       window.__spl = false;
