@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { Loader2 } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import {
   consumePendingScopeSelection,
   identity,
@@ -45,6 +47,7 @@ export function CTASection() {
 
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [submittingChannel, setSubmittingChannel] = useState<'whatsapp' | 'email' | null>(null)
   const [submittedChannel, setSubmittedChannel] = useState<'whatsapp' | 'email' | null>(null)
 
   const serviceOptions = getServiceOptions(lang)
@@ -55,6 +58,7 @@ export function CTASection() {
   const serviceCategory = activeServiceOption.label
   const objective = currentObjectives[objectiveIdx] ?? currentObjectives[0]
   const timeline = timelineOptions[timelineIdx] ?? timelineOptions[1]
+  const scopeEstimate = t.cta.estimatorByService[serviceId]
 
   const handleServiceSelect = (nextServiceId: ServiceCategoryId) => {
     setServiceId(nextServiceId)
@@ -164,8 +168,20 @@ export function CTASection() {
     }
 
     setError(null)
-    void submitLeadCapture(built.payload)
+    setSubmittingChannel(channel)
+    void submitLeadCapture(built.payload).finally(() => {
+      setSubmittingChannel((current) => (current === channel ? null : current))
+    })
     return { proceed: true }
+  }
+
+  const handleQuickPreset = (preset: (typeof t.cta.quickPresets)[number]) => {
+    setServiceId(preset.serviceId as ServiceCategoryId)
+    setObjectiveIdx(preset.objectiveIdx)
+    setTimelineIdx(preset.timelineIdx)
+    setNotes(preset.note)
+    setSubmittedChannel(null)
+    setError(null)
   }
 
   const handleWhatsAppDispatch = () => {
@@ -246,6 +262,27 @@ export function CTASection() {
                 </button>
               </div>
             )}
+
+            {/* 1-Tap Quick Start Presets */}
+            <div className="mb-5 border-b border-border pb-4">
+              <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-muted">
+                {t.cta.quickPresetLabel}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {t.cta.quickPresets.map((preset) => (
+                  <motion.button
+                    key={preset.label}
+                    type="button"
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => handleQuickPreset(preset)}
+                    className="rounded-full border border-border bg-bg/75 px-3 py-1.5 font-mono text-[11px] font-medium text-text transition-colors hover:border-blue-deep hover:bg-blue-deep hover:text-white cursor-pointer whitespace-nowrap"
+                  >
+                    + {preset.label}
+                  </motion.button>
+                ))}
+              </div>
+            </div>
 
             {/* Step 1: Service Category */}
             <div>
@@ -487,6 +524,32 @@ export function CTASection() {
                     </span>
                   </div>
                 </div>
+
+                {/* Live Scope & Handover Estimator */}
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={serviceId}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="mt-3 rounded-xl border border-white/10 bg-white/[0.04] p-3.5"
+                  >
+                    <span className="block text-[10px] uppercase tracking-[0.14em] text-blue-accent">
+                      {t.cta.estimatorHeading}
+                    </span>
+                    <div className="mt-2 space-y-1.5 text-[11.5px]">
+                      <p className="text-white/90">
+                        <span className="text-white/50">{t.cta.estimatorDurationLabel}: </span>
+                        <strong className="font-semibold text-white">{scopeEstimate.duration}</strong>
+                      </p>
+                      <p className="text-white/80">
+                        <span className="text-white/50">{t.cta.estimatorHandoverLabel}: </span>
+                        {scopeEstimate.handover}
+                      </p>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </div>
 
@@ -494,18 +557,34 @@ export function CTASection() {
             <div className="mt-6 space-y-2.5 border-t border-white/10 pt-5">
               <button
                 type="button"
+                disabled={submittingChannel !== null}
                 onClick={handleWhatsAppDispatch}
-                className="btn w-full bg-[#25D366] font-semibold text-[#0D1418] hover:brightness-105 whitespace-nowrap"
+                className="btn w-full gap-2 bg-[#25D366] font-semibold text-[#0D1418] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-75 whitespace-nowrap"
               >
-                {t.cta.sendWhatsApp} &rarr;
+                {submittingChannel === 'whatsapp' ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <span>{t.cta.sendingLabel}</span>
+                  </>
+                ) : (
+                  <span>{t.cta.sendWhatsApp} &rarr;</span>
+                )}
               </button>
 
               <button
                 type="button"
+                disabled={submittingChannel !== null}
                 onClick={handleEmailDispatch}
-                className="btn-primary w-full whitespace-nowrap"
+                className="btn-primary w-full gap-2 disabled:cursor-not-allowed disabled:opacity-75 whitespace-nowrap"
               >
-                {t.cta.sendEmailPrefix} ({identity.social.email})
+                {submittingChannel === 'email' ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <span>{t.cta.sendingLabel}</span>
+                  </>
+                ) : (
+                  <span>{t.cta.sendEmailPrefix} ({identity.social.email})</span>
+                )}
               </button>
 
               <button
