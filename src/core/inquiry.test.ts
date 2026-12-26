@@ -586,7 +586,10 @@ test('vercel.json excludes /api/* from SPA index.html rewrite while preserving /
     rewrites: { source: string; destination: string }[]
   }
   assert.equal(vercelConfig.rewrites.length, 1)
-  assert.equal(vercelConfig.rewrites[0].source, '/((?!api/).*)')
+  assert.equal(
+    vercelConfig.rewrites[0].source,
+    '/((?!api/|robots\\.txt|sitemap\\.xml|llms\\.txt).*)',
+  )
   assert.equal(vercelConfig.rewrites[0].destination, '/index.html')
 
   const rewriteRegex = new RegExp(`^${vercelConfig.rewrites[0].source}$`)
@@ -595,6 +598,9 @@ test('vercel.json excludes /api/* from SPA index.html rewrite while preserving /
   assert.equal(rewriteRegex.test('/api-overview'), true)
   assert.equal(rewriteRegex.test('/api/inquiries'), false)
   assert.equal(rewriteRegex.test('/api/health'), false)
+  assert.equal(rewriteRegex.test('/robots.txt'), false)
+  assert.equal(rewriteRegex.test('/sitemap.xml'), false)
+  assert.equal(rewriteRegex.test('/llms.txt'), false)
 })
 
 test('motion study deep-link resolver and modal copy parity stay ready while SHOW_MOTION_WORK and SHOW_PRICING remain false', () => {

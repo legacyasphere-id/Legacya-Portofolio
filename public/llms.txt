@@ -1,0 +1,20 @@
+# Legacya Sphere
+
+> One-founder AI-native studio in Bekasi, Indonesia, run by Yoga Pratama Effendi. Builds business websites, internal tools, AI workflow automations, and campaign visuals.
+
+## Core Offerings
+- Digital Experiences & Business Systems: company websites, client portals, inventory and operations dashboards, AI workflow automation.
+- Advertising & Campaign Assets: launch key visuals, staged product imagery, feed and story ad sets.
+- Motion Animation & Product Films: brand motion loops, UI walkthroughs, and 9:16 social reels.
+
+## Public Systems & Demos
+- Studio Portfolio: https://legacya-portofolio.vercel.app/
+- Legacya AI & Web Audit: https://legacya-audit.vercel.app/
+- BrightPath Dental Reference Build: https://brightpath-dental.vercel.app/
+- InventoryOS Demo: https://mini-erp-frontend-tau.vercel.app/
+
+## Official Contact
+- WhatsApp: https://wa.me/6285156862140
+- Email: legacyasphere@gmail.com
+- GitHub: https://github.com/legacyasphere-id
+- Instagram: https://instagram.com/legacya.id

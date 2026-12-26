@@ -19,5 +19,5 @@
       ]
     }
   ],
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
+  "rewrites": [{ "source": "/((?!api/|robots\\.txt|sitemap\\.xml|llms\\.txt).*)", "destination": "/index.html" }]
 }
