@@ -1,5 +1,6 @@
 import { triggerProjectScope } from '../core/identity'
 import { useT } from '../i18n/context'
+import { ProofStrip } from '../components/ProofStrip'
 
 export function StudioIntroSection() {
   const { t } = useT()
@@ -44,6 +45,8 @@ export function StudioIntroSection() {
             </div>
           </div>
         </div>
+
+        <ProofStrip />
       </div>
     </section>
   )

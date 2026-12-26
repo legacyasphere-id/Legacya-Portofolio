@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
+import { MotionConfig } from 'motion/react'
 import { SiteNav } from './components/SiteNav'
 import { SectionGuide } from './components/SectionGuide'
+import { ScrollProgressBar } from './components/ScrollProgressBar'
 import { HeroSection } from './sections/HeroSection'
 import { StudioIntroSection } from './sections/StudioIntroSection'
 import { SolutionsSection } from './sections/SolutionsSection'
@@ -114,27 +116,30 @@ export default function App() {
   useScrollReveal()
 
   return (
-    <div id="top" className="min-h-screen">
-      <SiteNav />
-      <SectionGuide />
-      <main>
-        {routeState.route === '/work' ? (
-          <WorkPage />
-        ) : (
-          <>
-            <HeroSection />
-            <StudioIntroSection />
-            <SolutionsSection />
-            <WorkSection />
-            <ProcessSection />
-            <AIWorkflowSection />
-            <WhyLegacyaSection />
-            <FounderSection />
-            <CTASection />
-          </>
-        )}
-      </main>
-      <Footer />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div id="top" className="min-h-screen">
+        <ScrollProgressBar />
+        <SiteNav />
+        <SectionGuide />
+        <main>
+          {routeState.route === '/work' ? (
+            <WorkPage />
+          ) : (
+            <>
+              <HeroSection />
+              <StudioIntroSection />
+              <SolutionsSection />
+              <WorkSection />
+              <ProcessSection />
+              <AIWorkflowSection />
+              <WhyLegacyaSection />
+              <FounderSection />
+              <CTASection />
+            </>
+          )}
+        </main>
+        <Footer />
+      </div>
+    </MotionConfig>
   )
 }

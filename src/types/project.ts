@@ -1,13 +1,20 @@
+export type ProjectFocusArea =
+  | 'commerce'
+  | 'operations'
+  | 'ai-tools'
+  | 'learning'
+
 export interface Project {
   id: string
   name: string
   tagline: string
   category: 'Digital Experiences & Business Systems'
+  focusArea: ProjectFocusArea
   type: string
   industry: string
   workClassification: string
   /** 'reference' = self-initiated build, not client work. */
-  engagement: 'reference'
+  engagement: 'reference' | 'shipped'
   status: 'live' | 'in-progress' | 'concept'
   featured: boolean
   caseStudy: CaseStudy

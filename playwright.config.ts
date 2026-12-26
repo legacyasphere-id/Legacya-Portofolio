@@ -1,4 +1,17 @@
+import fs from 'node:fs'
 import { defineConfig, devices } from '@playwright/test'
+
+const linuxPwChrome = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
+const executablePath =
+  process.env.PLAYWRIGHT_CHROMIUM_PATH ||
+  (fs.existsSync(linuxPwChrome) ? linuxPwChrome : undefined)
+
+const launchOptions = executablePath
+  ? {
+      executablePath,
+      args: ['--no-sandbox', '--disable-setuid-sandbox'],
+    }
+  : undefined
 
 export default defineConfig({
   testDir: './tests',
@@ -18,10 +31,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         channel: undefined,
-        launchOptions: {
-          executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
-          args: ['--no-sandbox', '--disable-setuid-sandbox'],
-        },
+        ...(launchOptions ? { launchOptions } : {}),
       },
     },
     {
@@ -30,10 +40,7 @@ export default defineConfig({
         viewport: { width: 390, height: 844 },
         isMobile: true,
         hasTouch: true,
-        launchOptions: {
-          executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
-          args: ['--no-sandbox', '--disable-setuid-sandbox'],
-        },
+        ...(launchOptions ? { launchOptions } : {}),
       },
     },
   ],

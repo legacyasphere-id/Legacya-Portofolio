@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { getProjects } from '../data/projects'
 import { getCreativeWorkItems } from '../data/creativeWork'
 import { getPostReadyWorkItems } from '../data/postReadyWork'
 import { getMotionWorkItems, resolveMotionQuery } from '../data/motionWork'
-import type { MotionWorkItem } from '../types/project'
+import type { MotionWorkItem, ProjectFocusArea } from '../types/project'
 import { triggerProjectScope } from '../core/identity'
 import { navigate, useRoute } from '../core/router'
 import { useT } from '../i18n/context'
@@ -337,16 +338,32 @@ export function WorkPage() {
     }
     return projects[0]?.id ?? 'inventory-os'
   })
+  const [focusFilter, setFocusFilter] = useState<'all' | ProjectFocusArea>('all')
+  const [detailTab, setDetailTab] = useState<'overview' | 'deliverables'>('overview')
   const [screenshotIdx, setScreenshotIdx] = useState(0)
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [selectedMotionId, setSelectedMotionId] = useState<string | null>(
     () => resolveMotionQuery(search, motionItems).selectedMotionId,
   )
 
-  const active = projects.find((p) => p.id === activeId) ?? projects[0]
+  const filteredProjects =
+    focusFilter === 'all'
+      ? projects
+      : projects.filter((p) => p.focusArea === focusFilter)
+  const active =
+    filteredProjects.find((p) => p.id === activeId) ??
+    filteredProjects[0] ??
+    projects[0]
   const currentScreenshot = active.screenshots[screenshotIdx] ?? active.screenshots[0]
   const selectedMotion =
     motionItems.find((item) => item.id === selectedMotionId) ?? null
+
+  const filterOptions: { id: 'all' | ProjectFocusArea; label: string }[] = [
+    { id: 'all', label: t.work.filters.all },
+    { id: 'commerce', label: t.work.filters.commerce },
+    { id: 'operations', label: t.work.filters.operations },
+    { id: 'ai-tools', label: t.work.filters['ai-tools'] },
+  ]
 
   useEffect(() => {
     const projectParam = new URLSearchParams(search).get('project')
@@ -440,8 +457,50 @@ export function WorkPage() {
             </p>
           </div>
 
+          <div
+            role="tablist"
+            aria-label={t.work.filterAria}
+            className="mb-6 flex flex-wrap items-center gap-2"
+          >
+            {filterOptions.map((opt) => {
+              const isSelected = focusFilter === opt.id
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => {
+                    setFocusFilter(opt.id)
+                    const nextList =
+                      opt.id === 'all'
+                        ? projects
+                        : projects.filter((p) => p.focusArea === opt.id)
+                    if (nextList.length > 0 && !nextList.some((p) => p.id === activeId)) {
+                      setActiveId(nextList[0].id)
+                    }
+                  }}
+                  className={`relative min-h-[40px] rounded-full border px-4 py-1.5 font-mono text-[12px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    isSelected
+                      ? 'border-blue-deep text-white'
+                      : 'border-border bg-surface text-text hover:border-blue-deep/50'
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="work-filter-pill"
+                      className="absolute inset-0 -z-0 rounded-full bg-blue-deep"
+                      transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                    />
+                  )}
+                  <span className="relative z-10">{opt.label}</span>
+                </button>
+              )
+            })}
+          </div>
+
           <CurveShowcaseCard
-            projects={projects}
+            projects={filteredProjects}
             activeProjectId={active.id}
             onSelectProject={setActiveId}
             onInspectActiveProject={() => {
@@ -563,6 +622,65 @@ export function WorkPage() {
                   {active.buildNotes}
                 </p>
               )}
+
+              {/* Interactive Overview / Deliverables Toggle */}
+              <div className="mt-4 flex items-center gap-1 rounded-full border border-border bg-bg/70 p-1 w-fit">
+                {(['overview', 'deliverables'] as const).map((tabKey) => {
+                  const isTabActive = detailTab === tabKey
+                  return (
+                    <button
+                      key={tabKey}
+                      type="button"
+                      onClick={() => setDetailTab(tabKey)}
+                      className={`relative rounded-full px-3.5 py-1.5 font-mono text-[11.5px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                        isTabActive ? 'text-white' : 'text-muted hover:text-text'
+                      }`}
+                    >
+                      {isTabActive && (
+                        <motion.span
+                          layoutId="work-detail-tab"
+                          className="absolute inset-0 rounded-full bg-blue-deep"
+                          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                        />
+                      )}
+                      <span className="relative z-10">{t.work.detailTabs[tabKey]}</span>
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div className="mt-3 min-h-[88px]">
+                <AnimatePresence mode="wait">
+                  {detailTab === 'overview' ? (
+                    <motion.p
+                      key={`${active.id}-overview`}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2 }}
+                      className="text-[13.5px] leading-relaxed text-muted"
+                    >
+                      {active.caseStudy.solution}
+                    </motion.p>
+                  ) : (
+                    <motion.ul
+                      key={`${active.id}-deliverables`}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2 }}
+                      className="space-y-1.5 text-[13px] leading-snug text-text"
+                    >
+                      {active.deliverables.slice(0, 3).map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-deep" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </motion.ul>
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-border pt-4">

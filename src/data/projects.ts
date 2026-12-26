@@ -9,6 +9,7 @@ type ProjectKey = keyof typeof en.projects
 interface ProjectBase {
   id: ProjectKey
   category: Project['category']
+  focusArea: Project['focusArea']
   engagement: Project['engagement']
   status: Project['status']
   featured: boolean
@@ -18,8 +19,23 @@ interface ProjectBase {
 
 const PROJECT_BASES: ProjectBase[] = [
   {
+    id: 'serbapremi',
+    category: 'Digital Experiences & Business Systems',
+    focusArea: 'commerce',
+    engagement: 'shipped',
+    status: 'live',
+    featured: true,
+    links: {
+      live: 'https://serbapremi-storefront.vercel.app',
+    },
+    screenshotSrcs: [
+      asset('projects/serbapremi-01.png'),
+    ],
+  },
+  {
     id: 'inventory-os',
     category: 'Digital Experiences & Business Systems',
+    focusArea: 'operations',
     engagement: 'reference',
     status: 'live',
     featured: true,
@@ -35,6 +51,7 @@ const PROJECT_BASES: ProjectBase[] = [
   {
     id: 'ai-cv-screening',
     category: 'Digital Experiences & Business Systems',
+    focusArea: 'ai-tools',
     engagement: 'reference',
     status: 'live',
     featured: true,
@@ -49,6 +66,7 @@ const PROJECT_BASES: ProjectBase[] = [
   {
     id: 'brightpath-dental',
     category: 'Digital Experiences & Business Systems',
+    focusArea: 'commerce',
     engagement: 'reference',
     status: 'live',
     featured: true,
@@ -64,6 +82,7 @@ const PROJECT_BASES: ProjectBase[] = [
   {
     id: 'legacya-pos',
     category: 'Digital Experiences & Business Systems',
+    focusArea: 'operations',
     engagement: 'reference',
     status: 'live',
     featured: true,
@@ -87,6 +106,7 @@ export function getProjects(lang: Lang = 'en'): Project[] {
       name: copy.name,
       tagline: copy.tagline,
       category: base.category,
+      focusArea: base.focusArea,
       type: copy.type,
       industry: copy.industry,
       workClassification: copy.workClassification,

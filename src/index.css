@@ -124,13 +124,35 @@ body::after {
   }
 }
 
-/* ── Zero-latency reveal system ─────────────────────────────────────────── */
+/* ── Smooth scroll reveal system (respects reduced motion) ──────────────── */
 [data-animate] {
-  opacity: 1;
-  transform: none;
+  opacity: 0;
+  transform: translateY(18px);
   transition:
-    opacity 0.45s var(--ease),
-    transform 0.45s var(--ease);
+    opacity 0.6s var(--ease),
+    transform 0.6s var(--ease);
+  will-change: opacity, transform;
+}
+
+[data-animate].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+[data-delay="100"] { transition-delay: 80ms; }
+[data-delay="180"] { transition-delay: 140ms; }
+[data-delay="200"] { transition-delay: 160ms; }
+[data-delay="240"] { transition-delay: 200ms; }
+[data-delay="300"] { transition-delay: 240ms; }
+[data-delay="400"] { transition-delay: 320ms; }
+[data-delay="500"] { transition-delay: 400ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-animate] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* ── Eyebrow / section label ─────────────────────────────────────────────── */

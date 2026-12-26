@@ -66,6 +66,14 @@ export const id: typeof en = {
     primaryCta: 'Mulai Proyek',
     secondaryCta: 'Lihat Karya Saya',
   },
+  proofStrip: {
+    ariaLabel: 'Fakta studio',
+    shippedLabel: 'Sistem & Demo Aktif',
+    certsLabel: 'Kursus AI Anthropic',
+    replyValue: '< 1 hari',
+    replyLabel: 'Balasan Langsung Founder',
+    bilingualLabel: 'Bahasa ID & EN',
+  },
   services: {
     eyebrow: 'Layanan Saya',
     heading: 'Empat cara saya membantu bisnismu beroperasi dan menjual',
@@ -190,6 +198,17 @@ export const id: typeof en = {
     whatIBuilt: 'Yang Saya Bangun',
     deliverables: 'Hasil Kerja',
     openLiveDemo: 'Buka Demo Langsung',
+    filterAria: 'Saring proyek berdasarkan kategori',
+    filters: {
+      all: 'Semua Proyek',
+      commerce: 'Toko & Reservasi',
+      operations: 'Operasional & Keuangan',
+      'ai-tools': 'AI & Otomasi',
+    },
+    detailTabs: {
+      overview: 'Ringkasan',
+      deliverables: 'Yang Termasuk',
+    },
   },
   creativeWork: {
     filterAria: 'Saring karya kreatif berdasarkan kategori',
@@ -362,9 +381,66 @@ export const id: typeof en = {
     summaryAwaiting: 'Menunggu data dirimu...',
     sendWhatsApp: 'Kirim via WhatsApp',
     sendEmailPrefix: 'Kirim via Email',
+    sendingLabel: 'Menyiapkan ringkasanmu...',
     copyBrief: 'Salin Ringkasan Proyek',
     copiedBrief: 'Ringkasan Proyek Tersalin ✓',
     emailSubjectPrefix: 'Diskusi Proyek:',
+    quickPresetLabel: 'Pilihan cepat',
+    quickPresets: [
+      {
+        label: 'Toko + Pembayaran',
+        serviceId: 'digital-systems',
+        objectiveIdx: 0,
+        timelineIdx: 1,
+        note: 'Butuh toko online cepat dengan katalog produk dan checkout pembayaran otomatis.',
+      },
+      {
+        label: 'Dasbor Internal',
+        serviceId: 'digital-systems',
+        objectiveIdx: 1,
+        timelineIdx: 1,
+        note: 'Ingin mengganti spreadsheet manual dengan satu dasbor operasional terpadu.',
+      },
+      {
+        label: 'Paket Visual Kampanye',
+        serviceId: 'advertising-assets',
+        objectiveIdx: 0,
+        timelineIdx: 0,
+        note: 'Menyiapkan peluncuran produk dan butuh visual kampanye yang seragam.',
+      },
+      {
+        label: 'Website + Visual',
+        serviceId: 'combined-engagement',
+        objectiveIdx: 0,
+        timelineIdx: 2,
+        note: 'Butuh pembuatan website lengkap dengan visual peluncuran dalam satu paket.',
+      },
+    ],
+    estimatorHeading: 'Estimasi Ruang Lingkup',
+    estimatorDurationLabel: 'Perkiraan Waktu',
+    estimatorHandoverLabel: 'Yang Diserahkan',
+    estimatorByService: {
+      'digital-systems': {
+        duration: '1 hingga 3 minggu',
+        handover: 'Website/sistem tayang, kode penuh & panduan pemakaian',
+      },
+      'advertising-assets': {
+        duration: '3 hingga 7 hari',
+        handover: 'File resolusi tinggi & potongan berbagai format sosial',
+      },
+      'motion-animation': {
+        duration: '1 hingga 2 minggu',
+        handover: 'Animasi web & sosial dalam format siap tayang',
+      },
+      'cinematic-video': {
+        duration: '1 hingga 2 minggu',
+        handover: 'Video vertikal 9:16 lengkap dengan suara & storyboard',
+      },
+      'combined-engagement': {
+        duration: '2 hingga 4 minggu',
+        handover: 'Sistem digital lengkap dengan paket visual peluncuran',
+      },
+    },
   },
   inquiry: {
     serviceOptions: {
@@ -484,6 +560,34 @@ export const id: typeof en = {
     rightsReserved: 'Seluruh hak cipta dilindungi.',
   },
   projects: {
+    'serbapremi': {
+      name: 'SerbaPremi Storefront',
+      tagline: 'Toko Produk Digital Otomatis dengan Checkout Tamu Instan',
+      type: 'Toko Digital & Otomasi Pesanan',
+      industry: 'Ritel Digital & Langganan',
+      workClassification: 'Produk aktif yang sudah tayang',
+      buildNotes:
+        'Sinkronisasi katalog langsung · Checkout tamu cepat · Pelacakan pesanan otomatis · Nyaman di ponsel',
+      caseStudy: {
+        challenge:
+          'Menjual langganan digital lewat chat manual sering membuat balasan lambat, pengecekan pembayaran terlewat, dan kebingungan stok saat ketersediaan supplier berubah.',
+        solution:
+          'Toko digital cepat yang mengutamakan layar ponsel dengan ketersediaan katalog langsung, pilihan varian yang jelas, tampilan muat yang halus, dan alur pembayaran terhubung.',
+        intendedValue:
+          'Memungkinkan pembeli memilih paket dan membayar dalam hitungan detik tanpa menunggu balasan chat manual, sambil menjaga catatan pesanan tetap rapi.',
+        highlights:
+          'Katalog produk langsung · Checkout sesuai varian · Status muat responsif & pelacakan pesanan',
+      },
+      deliverables: [
+        'Tampilan katalog mobile-first dengan pencarian kategori dan label varian yang jelas',
+        'Halaman detail layanan dua kolom dengan formulir checkout tamu instan',
+        'Indikator muat yang tenang dan status checkout bertahap untuk mencegah klik ganda',
+        'Alur pemrosesan pesanan otomatis yang menghubungkan verifikasi pembayaran dengan pemenuhan',
+      ],
+      screenshotAlts: [
+        'Halaman katalog SerbaPremi Storefront yang menampilkan layanan digital aktif dan checkout tamu cepat',
+      ],
+    },
     'inventory-os': {
       name: 'InventoryOS',
       tagline: 'Sistem Manajemen Gudang, Stok & Pembelian',

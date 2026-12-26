@@ -1,6 +1,9 @@
+import { motion } from 'motion/react'
 import { triggerProjectScope } from '../core/identity'
 import { SERVICE_OPTIONS } from '../core/inquiry'
 import { useT } from '../i18n/context'
+
+const HERO_EASE = [0.16, 1, 0.3, 1] as const
 
 export function HeroSection() {
   const { t } = useT()
@@ -45,32 +48,51 @@ export function HeroSection() {
           <h1
             tabIndex={-1}
             className="display mx-auto font-normal leading-[0.97] tracking-[-0.015em] text-text text-[clamp(2.6rem,6.4vw,5.45rem)] focus:outline-none [text-wrap:balance] sm:mx-0"
-            data-animate
-            data-delay="100"
           >
-            <span className="block">{t.hero.headlineLine1}</span>
-            <span className="block">{t.hero.headlineLine2}</span>
-            <span className="block italic text-blue-deep">
+            <motion.span
+              className="block"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.05, ease: HERO_EASE }}
+            >
+              {t.hero.headlineLine1}
+            </motion.span>
+            <motion.span
+              className="block"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.14, ease: HERO_EASE }}
+            >
+              {t.hero.headlineLine2}
+            </motion.span>
+            <motion.span
+              className="block italic text-blue-deep"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.24, ease: HERO_EASE }}
+            >
               {t.hero.headlineLine3Prefix}
               <span className="whitespace-nowrap">{t.hero.headlineLine3NoWrap}</span>
               {t.hero.headlineLine3Suffix}
-            </span>
+            </motion.span>
           </h1>
 
           {/* Unboxed editorial lead copy */}
-          <p
+          <motion.p
             className="mx-auto mt-5 max-w-[50ch] text-[17px] leading-[1.6] text-text/90 sm:mx-0 sm:text-[18.5px]"
-            data-animate
-            data-delay="180"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.34, ease: HERO_EASE }}
           >
             {t.hero.subline}
-          </p>
+          </motion.p>
 
           {/* Inline Editorial Action Row */}
-          <div
+          <motion.div
             className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:justify-start"
-            data-animate
-            data-delay="240"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.42, ease: HERO_EASE }}
           >
             <button
               type="button"
@@ -85,22 +107,25 @@ export function HeroSection() {
             >
               {t.hero.secondaryCta}
             </a>
-          </div>
+          </motion.div>
 
           {/* Hairline-separated "What do you need?" Service Chooser Strip */}
-          <div
+          <motion.div
             className="mt-8 flex flex-col items-center gap-2.5 border-t border-border/90 pt-4 sm:flex-row sm:flex-wrap sm:justify-start"
-            data-animate
-            data-delay="300"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.52, ease: HERO_EASE }}
           >
             <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted sm:mr-1.5">
               {t.hero.needPrompt}
             </span>
             <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
               {needChips.map((chip) => (
-                <button
+                <motion.button
                   key={chip.label}
                   type="button"
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={() =>
                     triggerProjectScope({
                       serviceCategory: chip.serviceCategory,
@@ -110,10 +135,10 @@ export function HeroSection() {
                   className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-border bg-surface/85 px-4 py-2 font-mono text-[12px] font-medium text-text backdrop-blur-sm transition-colors hover:border-blue-deep hover:bg-blue-deep hover:text-white cursor-pointer"
                 >
                   {chip.label} &rarr;
-                </button>
+                </motion.button>
               ))}
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

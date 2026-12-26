@@ -64,6 +64,14 @@ export const en = {
     primaryCta: 'Start a Project',
     secondaryCta: 'See My Work',
   },
+  proofStrip: {
+    ariaLabel: 'Studio facts',
+    shippedLabel: 'Live Systems & Demos',
+    certsLabel: 'Anthropic AI Courses',
+    replyValue: '< 1 day',
+    replyLabel: 'Direct Founder Reply',
+    bilingualLabel: 'Bilingual Delivery',
+  },
   services: {
     eyebrow: 'What I Do',
     heading: 'Four ways I help your business run and sell',
@@ -188,6 +196,17 @@ export const en = {
     whatIBuilt: 'What I Built',
     deliverables: 'Deliverables',
     openLiveDemo: 'Open Live Demo',
+    filterAria: 'Filter projects by category',
+    filters: {
+      all: 'All Projects',
+      commerce: 'Storefronts & Booking',
+      operations: 'Operations & Finance',
+      'ai-tools': 'AI & Automation',
+    },
+    detailTabs: {
+      overview: 'Overview',
+      deliverables: 'What Is Included',
+    },
   },
   creativeWork: {
     filterAria: 'Filter creative work by category',
@@ -359,9 +378,66 @@ export const en = {
     summaryAwaiting: 'Awaiting your details...',
     sendWhatsApp: 'Send Inquiry via WhatsApp',
     sendEmailPrefix: 'Send Inquiry via Email',
+    sendingLabel: 'Preparing your brief...',
     copyBrief: 'Copy Brief to Clipboard',
     copiedBrief: 'Copied Project Brief ✓',
     emailSubjectPrefix: 'Project Inquiry:',
+    quickPresetLabel: 'Quick start presets',
+    quickPresets: [
+      {
+        label: 'Storefront + Payments',
+        serviceId: 'digital-systems',
+        objectiveIdx: 0,
+        timelineIdx: 1,
+        note: 'Need a fast storefront with catalog browsing and instant online checkout.',
+      },
+      {
+        label: 'Internal Dashboard',
+        serviceId: 'digital-systems',
+        objectiveIdx: 1,
+        timelineIdx: 1,
+        note: 'Want to replace manual spreadsheets with one shared operations dashboard.',
+      },
+      {
+        label: 'Launch Campaign Set',
+        serviceId: 'advertising-assets',
+        objectiveIdx: 0,
+        timelineIdx: 0,
+        note: 'Preparing a product launch and need coordinated campaign visuals.',
+      },
+      {
+        label: 'Site + Launch Visuals',
+        serviceId: 'combined-engagement',
+        objectiveIdx: 0,
+        timelineIdx: 2,
+        note: 'Looking for a website build paired with launch visuals in one scope.',
+      },
+    ],
+    estimatorHeading: 'Estimated Scope',
+    estimatorDurationLabel: 'Typical Window',
+    estimatorHandoverLabel: 'Included Handover',
+    estimatorByService: {
+      'digital-systems': {
+        duration: '1 to 3 weeks',
+        handover: 'Live deploy, source repo & owner walkthrough',
+      },
+      'advertising-assets': {
+        duration: '3 to 7 days',
+        handover: 'Hi-res masters & multi-format social crops',
+      },
+      'motion-animation': {
+        duration: '1 to 2 weeks',
+        handover: 'Web & social loops in ready-to-publish formats',
+      },
+      'cinematic-video': {
+        duration: '1 to 2 weeks',
+        handover: '9:16 vertical ad master with sound & storyboard',
+      },
+      'combined-engagement': {
+        duration: '2 to 4 weeks',
+        handover: 'System build plus aligned launch campaign set',
+      },
+    },
   },
   inquiry: {
     serviceOptions: {
@@ -481,6 +557,34 @@ export const en = {
     rightsReserved: 'All rights reserved.',
   },
   projects: {
+    'serbapremi': {
+      name: 'SerbaPremi Storefront',
+      tagline: 'Automated Digital Goods Storefront with Instant Guest Checkout',
+      type: 'E-Commerce Storefront & Order Automation',
+      industry: 'Digital Retail & Subscriptions',
+      workClassification: 'Live shipped product',
+      buildNotes:
+        'Live catalog sync · Instant guest checkout · Automatic order tracking · Fast mobile browsing',
+      caseStudy: {
+        challenge:
+          'Selling digital subscriptions over manual chat creates slow order replies, missed payment checks, and stock confusion whenever supplier availability changes.',
+        solution:
+          'A fast, mobile-first storefront with live catalog availability, clean variant selection, loading skeletons for slower connections, and connected payment checkout.',
+        intendedValue:
+          'Lets buyers pick a plan and check out in seconds without waiting for a manual chat reply, while keeping product inventory and order tracking organized in one flow.',
+        highlights:
+          'Live product catalog · Variant-aware checkout · Responsive loading states & order status tracking',
+      },
+      deliverables: [
+        'Mobile-first catalog grid with category browsing, search, and clear variant labels',
+        'Two-column service detail page with instant guest checkout form and inline validation',
+        'Calm loading skeletons and progressive checkout status feedback to prevent double submits',
+        'Automated order endpoint connecting payment verification with fulfillment updates',
+      ],
+      screenshotAlts: [
+        'SerbaPremi Storefront home catalog showing live digital subscription offerings and quick guest checkout',
+      ],
+    },
     'inventory-os': {
       name: 'InventoryOS',
       tagline: 'Warehouse, Stock & Purchasing Management System',
