@@ -71,7 +71,7 @@ const DEFAULT_EN_COPY: CurveShowcaseCopy = {
     motion: {
       eyebrow: '05',
       heading: 'Motion animation',
-      description: 'Studies in progress.',
+      description: 'Incoming Projects',
     },
   },
   prevProjectAria: 'Previous project',
@@ -79,8 +79,8 @@ const DEFAULT_EN_COPY: CurveShowcaseCopy = {
   previousLabel: 'Previous',
   nextLabel: 'Next project',
   conceptBadge: 'Concept work · not commissioned by the brand',
-  motionPreparingBadge: 'Motion studies · source files being prepared',
-  motionMountLabel: 'In development',
+  motionPreparingBadge: 'Incoming Projects',
+  motionMountLabel: 'Incoming Projects',
   requestMotionCta: 'Request Motion Animation',
   inspectProjectAriaPrefix: 'View details for',
   selectProjectAriaPrefix: 'Select project',
@@ -675,26 +675,17 @@ export function CurveShowcaseCard({
             <p className="cs-cap">{copy.motionCaption}</p>
           )}
 
-          <div className={`cs-stage ${isHome ? 'cs-stage--compact' : ''}`.trim()}>
-            <div
-              data-testid="motion-source-mount"
-              data-motion-mount="primary"
-              className="cs-c cs-mid flex !cursor-default flex-col items-center justify-center !bg-surface px-4 text-center hover:!transform-[translate(-50%,-50%)]"
-            >
-              {/* TODO(yoga): Mount interactive motion animation source or reel preview here once source files are added */}
-              <div aria-hidden="true" className="mb-3 flex items-center gap-2">
-                <span className="h-2.5 w-8 rounded-full bg-blue-deep/25" />
-                <span className="h-2.5 w-14 rounded-full bg-blue-deep/65" />
-                <span className="h-2.5 w-8 rounded-full bg-blue-deep/25" />
-              </div>
-              <p className="font-mono text-[11.5px] text-blue-deep">
-                {copy.motionMountLabel}
-              </p>
-            </div>
+          <div
+            data-testid="motion-source-mount"
+            data-motion-mount="primary"
+            className="flex min-h-[120px] items-center justify-center px-6 py-8 text-center"
+          >
+            <p className="display text-[clamp(1.35rem,2.1vw,1.75rem)] leading-tight text-muted">
+              {copy.motionMountLabel}
+            </p>
           </div>
 
-          <div className="cs-info">
-            {!isHome && <span className="cs-badge">{copy.motionPreparingBadge}</span>}
+          <div className="cs-info mt-2">
             <div className="mt-3 flex justify-center">
               <button
                 type="button"

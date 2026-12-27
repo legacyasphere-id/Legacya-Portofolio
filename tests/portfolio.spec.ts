@@ -837,13 +837,13 @@ test.describe('Home 5-Line Showcase & Motion Work', () => {
       await expect(rowFilms.locator('.cs-head-desc')).toHaveText('Short product films.')
       await expect(rowMotion.locator('.cs-head-eyebrow')).toHaveText('05')
       await expect(rowMotion.locator('.cs-head-title')).toHaveText('Motion animation')
-      await expect(rowMotion.locator('.cs-head-desc')).toHaveText('Studies in progress.')
+      await expect(rowMotion.locator('.cs-head-desc')).toHaveText('Incoming Projects')
 
       await expect(rowMotion).toHaveAttribute('id', 'motion-work')
-      await expect(rowMotion.getByTestId('motion-source-mount')).toHaveText('In development')
-      // Home motion row omits the redundant developer-note badge while keeping the tile & CTA
+      const motionMount = rowMotion.getByTestId('motion-source-mount')
+      await expect(motionMount).toHaveText('Incoming Projects')
+      await expect(motionMount.locator('article')).toHaveCount(0)
       await expect(rowMotion.locator('.cs-badge')).toHaveCount(0)
-      // Empty state has no fake side photos or prev/next buttons
       await expect(rowMotion.locator('.cs-side')).toHaveCount(0)
       await expect(rowMotion.locator('.cs-btn')).toHaveCount(0)
 
@@ -901,9 +901,12 @@ test.describe('Home 5-Line Showcase & Motion Work', () => {
       'Animasi motion',
     )
     await expect(page.getByTestId('curve-row-motion').locator('.cs-head-desc')).toHaveText(
-      'Studi sedang dikerjakan.',
+      'Proyek Mendatang',
     )
-    await expect(page.getByTestId('motion-source-mount')).toHaveText('Sedang dikembangkan')
+    await expect(page.getByTestId('motion-source-mount')).toHaveText(
+      'Proyek Mendatang',
+    )
+    await expect(page.getByTestId('motion-source-mount').locator('article')).toHaveCount(0)
     await expect(page.getByTestId('curve-row-motion').locator('.cs-badge')).toHaveCount(0)
     const hasOverflow375Id = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
@@ -911,7 +914,7 @@ test.describe('Home 5-Line Showcase & Motion Work', () => {
     expect(hasOverflow375Id).toBe(false)
   })
 
-  test('/work keeps the 3-row showcase layout, keyboard next on empty motion row is a safe no-op, and Request Motion Animation preselects Motion Animation in inquiry form', async ({
+  test('/work keeps the 3-row showcase layout, renders plain Incoming Projects placeholder without cards, and Request Motion Animation preselects Motion Animation in inquiry form', async ({
     page,
   }) => {
     await page.goto('/work')
@@ -926,7 +929,10 @@ test.describe('Home 5-Line Showcase & Motion Work', () => {
     await page.keyboard.press('ArrowLeft')
     await expect(rowDigital.locator('.cs-title')).toHaveText('SerbaPremi Storefront')
     await expect(rowCreative.locator('.cs-title')).toHaveText('Hanasui Cosmetics')
-    await expect(rowMotion.getByTestId('motion-source-mount')).toHaveText('In development')
+    await expect(rowMotion.getByTestId('motion-source-mount')).toHaveText(
+      'Incoming Projects',
+    )
+    await expect(rowMotion.getByTestId('motion-source-mount').locator('article')).toHaveCount(0)
 
     // Switch language to Indonesian and verify copy & no horizontal overflow
     await page
@@ -934,12 +940,7 @@ test.describe('Home 5-Line Showcase & Motion Work', () => {
       .first()
       .click()
     await expect(rowMotion.locator('.cs-cap')).toHaveText('Studi animasi motion saya')
-    await expect(rowMotion.getByTestId('motion-source-mount')).toHaveText(
-      'Sedang dikembangkan',
-    )
-    await expect(rowMotion.locator('.cs-badge')).toHaveText(
-      'Studi animasi · file sumber sedang disiapkan',
-    )
+    await expect(rowMotion.getByTestId('motion-source-mount')).toHaveText('Proyek Mendatang')
     const hasOverflowId = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
     )

@@ -154,7 +154,7 @@ export const en = {
       motion: {
         eyebrow: '05',
         heading: 'Motion animation',
-        description: 'Studies in progress.',
+        description: 'Incoming Projects',
       },
     },
     prevProjectAria: 'Previous project',
@@ -226,8 +226,8 @@ export const en = {
     requestSimilar: 'Request Similar Work',
   },
   motionWork: {
-    preparingBadge: 'Motion studies · source files being prepared',
-    mountLabel: 'In development',
+    preparingBadge: 'Incoming Projects',
+    mountLabel: 'Incoming Projects',
     requestMotionCta: 'Request Motion Animation',
     modalAriaSuffix: 'motion study details',
     closeEsc: 'Close (ESC)',

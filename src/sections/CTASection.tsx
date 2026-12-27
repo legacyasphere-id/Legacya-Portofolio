@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
   consumePendingScopeSelection,
   identity,
@@ -20,10 +20,12 @@ import {
   saveInquiryDraft,
   submitLeadCapture,
 } from '../core/leadCapture'
+import { CRISP_TWEEN } from '../core/motionStudies'
 import { useT } from '../i18n/context'
 
 export function CTASection() {
   const { lang, t } = useT()
+  const prefersReducedMotion = useReducedMotion()
 
   const [initialDraft] = useState(() => loadInquiryDraft())
   const [serviceId, setServiceId] = useState<ServiceCategoryId>(
@@ -44,6 +46,7 @@ export function CTASection() {
   const [contactInfo, setContactInfo] = useState(initialDraft?.contactInfo ?? '')
   const [notes, setNotes] = useState(initialDraft?.notes ?? '')
   const [website, setWebsite] = useState('')
+  const [activePresetLabel, setActivePresetLabel] = useState<string | null>(null)
 
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -63,6 +66,7 @@ export function CTASection() {
   const handleServiceSelect = (nextServiceId: ServiceCategoryId) => {
     setServiceId(nextServiceId)
     setObjectiveIdx(0)
+    setActivePresetLabel(null)
     setSubmittedChannel(null)
   }
 
@@ -79,6 +83,7 @@ export function CTASection() {
     if (d.projectReference) {
       setReferenceWork(d.projectReference)
     }
+    setActivePresetLabel(null)
     setSubmittedChannel(null)
   }
 
@@ -180,6 +185,7 @@ export function CTASection() {
     setObjectiveIdx(preset.objectiveIdx)
     setTimelineIdx(preset.timelineIdx)
     setNotes(preset.note)
+    setActivePresetLabel(preset.label)
     setSubmittedChannel(null)
     setError(null)
   }
@@ -223,7 +229,7 @@ export function CTASection() {
   return (
     <section
       id="contact"
-      className="border-t border-border bg-bg/95 px-5 py-12 backdrop-blur-md md:px-10 md:py-20"
+      className="border-t border-border bg-bg/95 px-5 py-12 md:px-10 md:py-20"
     >
       <div className="mx-auto max-w-[1180px]">
         {/* Section Header */}
@@ -269,18 +275,27 @@ export function CTASection() {
                 {t.cta.quickPresetLabel}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
-                {t.cta.quickPresets.map((preset) => (
-                  <motion.button
-                    key={preset.label}
-                    type="button"
-                    whileHover={{ y: -1 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => handleQuickPreset(preset)}
-                    className="rounded-full border border-border bg-bg/75 px-3 py-1.5 font-mono text-[11px] font-medium text-text transition-colors hover:border-blue-deep hover:bg-blue-deep hover:text-white cursor-pointer whitespace-nowrap"
-                  >
-                    + {preset.label}
-                  </motion.button>
-                ))}
+                {t.cta.quickPresets.map((preset) => {
+                  const isActivePreset = activePresetLabel === preset.label
+                  return (
+                    <motion.button
+                      key={preset.label}
+                      type="button"
+                      aria-pressed={isActivePreset}
+                      whileHover={prefersReducedMotion ? undefined : { y: -1 }}
+                      whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
+                      transition={CRISP_TWEEN}
+                      onClick={() => handleQuickPreset(preset)}
+                      className={`min-h-[40px] rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-deep cursor-pointer whitespace-nowrap ${
+                        isActivePreset
+                          ? 'border-blue-deep bg-blue-deep text-surface'
+                          : 'border-border bg-bg/75 text-text hover:border-blue-deep hover:bg-blue-deep hover:text-surface'
+                      }`}
+                    >
+                      + {preset.label}
+                    </motion.button>
+                  )
+                })}
               </div>
             </div>
 
@@ -529,10 +544,10 @@ export function CTASection() {
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={serviceId}
-                    initial={{ opacity: 0, y: 6 }}
+                    initial={{ opacity: 0, y: 3 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.2 }}
+                    exit={{ opacity: 0, y: -3 }}
+                    transition={CRISP_TWEEN}
                     className="mt-3 rounded-xl border border-white/10 bg-white/[0.04] p-3.5"
                   >
                     <span className="block text-[10px] uppercase tracking-[0.14em] text-blue-accent">

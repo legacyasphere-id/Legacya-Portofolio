@@ -156,7 +156,7 @@ export const id: typeof en = {
       motion: {
         eyebrow: '05',
         heading: 'Animasi motion',
-        description: 'Studi sedang dikerjakan.',
+        description: 'Proyek Mendatang',
       },
     },
     prevProjectAria: 'Proyek sebelumnya',
@@ -228,8 +228,8 @@ export const id: typeof en = {
     requestSimilar: 'Pesan Karya Serupa',
   },
   motionWork: {
-    preparingBadge: 'Studi animasi · file sumber sedang disiapkan',
-    mountLabel: 'Sedang dikembangkan',
+    preparingBadge: 'Proyek Mendatang',
+    mountLabel: 'Proyek Mendatang',
     requestMotionCta: 'Pesan Animasi Motion',
     modalAriaSuffix: 'rincian studi animasi',
     closeEsc: 'Tutup (ESC)',

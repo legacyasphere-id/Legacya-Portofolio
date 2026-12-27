@@ -7,6 +7,7 @@ import { getPostReadyWorkItems } from '../data/postReadyWork'
 import { getMotionWorkItems, resolveMotionQuery } from '../data/motionWork'
 import type { MotionWorkItem, ProjectFocusArea } from '../types/project'
 import { triggerProjectScope } from '../core/identity'
+import { HERO_CLIP_EASE, SNAPPY_SPRING } from '../core/motionStudies'
 import { navigate, useRoute } from '../core/router'
 import { useT } from '../i18n/context'
 import { CurveShowcaseCard } from '../components/CurveShowcaseCard'
@@ -84,7 +85,7 @@ export function WorkSection() {
   return (
     <section
       id="work"
-      className="scroll-mt-20 border-t border-border bg-surface/75 px-5 py-10 backdrop-blur-sm md:px-10 md:py-16"
+      className="scroll-mt-20 border-t border-border bg-surface/90 px-5 py-10 md:px-10 md:py-16"
     >
       <div className="mx-auto max-w-[1180px]">
         <CurveShowcaseCard
@@ -480,9 +481,9 @@ export function WorkPage() {
                       setActiveId(nextList[0].id)
                     }
                   }}
-                  className={`relative min-h-[40px] rounded-full border px-4 py-1.5 font-mono text-[12px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`relative min-h-[40px] rounded-full border px-4 py-1.5 font-mono text-[12px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-deep cursor-pointer whitespace-nowrap ${
                     isSelected
-                      ? 'border-blue-deep text-white'
+                      ? 'border-blue-deep text-surface'
                       : 'border-border bg-surface text-text hover:border-blue-deep/50'
                   }`}
                 >
@@ -490,7 +491,7 @@ export function WorkPage() {
                     <motion.span
                       layoutId="work-filter-pill"
                       className="absolute inset-0 -z-0 rounded-full bg-blue-deep"
-                      transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                      transition={SNAPPY_SPRING}
                     />
                   )}
                   <span className="relative z-10">{opt.label}</span>
@@ -624,23 +625,29 @@ export function WorkPage() {
               )}
 
               {/* Interactive Overview / Deliverables Toggle */}
-              <div className="mt-4 flex items-center gap-1 rounded-full border border-border bg-bg/70 p-1 w-fit">
+              <div
+                role="tablist"
+                aria-label={`${active.name} details`}
+                className="mt-4 flex items-center gap-1 rounded-full border border-border bg-bg/70 p-1 w-fit"
+              >
                 {(['overview', 'deliverables'] as const).map((tabKey) => {
                   const isTabActive = detailTab === tabKey
                   return (
                     <button
                       key={tabKey}
                       type="button"
+                      role="tab"
+                      aria-selected={isTabActive}
                       onClick={() => setDetailTab(tabKey)}
-                      className={`relative rounded-full px-3.5 py-1.5 font-mono text-[11.5px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                        isTabActive ? 'text-white' : 'text-muted hover:text-text'
+                      className={`relative min-h-[36px] rounded-full px-3.5 py-1.5 font-mono text-[11.5px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-deep cursor-pointer whitespace-nowrap ${
+                        isTabActive ? 'text-surface' : 'text-muted hover:text-text'
                       }`}
                     >
                       {isTabActive && (
                         <motion.span
                           layoutId="work-detail-tab"
                           className="absolute inset-0 rounded-full bg-blue-deep"
-                          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                          transition={SNAPPY_SPRING}
                         />
                       )}
                       <span className="relative z-10">{t.work.detailTabs[tabKey]}</span>
@@ -654,10 +661,10 @@ export function WorkPage() {
                   {detailTab === 'overview' ? (
                     <motion.p
                       key={`${active.id}-overview`}
-                      initial={{ opacity: 0, y: 6 }}
+                      initial={{ opacity: 0, y: 3 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.2 }}
+                      exit={{ opacity: 0, y: -3 }}
+                      transition={{ duration: 0.12, ease: HERO_CLIP_EASE }}
                       className="text-[13.5px] leading-relaxed text-muted"
                     >
                       {active.caseStudy.solution}
@@ -665,10 +672,10 @@ export function WorkPage() {
                   ) : (
                     <motion.ul
                       key={`${active.id}-deliverables`}
-                      initial={{ opacity: 0, y: 6 }}
+                      initial={{ opacity: 0, y: 3 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.2 }}
+                      exit={{ opacity: 0, y: -3 }}
+                      transition={{ duration: 0.12, ease: HERO_CLIP_EASE }}
                       className="space-y-1.5 text-[13px] leading-snug text-text"
                     >
                       {active.deliverables.slice(0, 3).map((item) => (
